@@ -56,6 +56,8 @@ Um filtro inválido, ou com nome desconhecido, devolve 422 com o campo e a mensa
 
 `/serie-mensal` sem datas traz todos os meses do banco. Meses sem acidentes aparecem com zero. Se o período começar ou terminar no meio de um mês, esse mês conta só os dias pedidos.
 
+`/trechos` sem datas usa todo o período do banco, deixa de fora `br = 0` e traz todos os trechos, já em ordem. `minimo` só é aceito com `ordem=gravidade`, e a resposta diz quantos trechos ficaram fora dele. Empates: por acidentes, vem antes o que tem mais graves; por gravidade, o que tem mais acidentes.
+
 `/trechos/variacao` compara os últimos `meses` com dados com os mesmos meses do ano anterior, exige 20 acidentes somados nos dois períodos e ordena pela diferença em número de acidentes.
 
 ## Rodar a API

@@ -103,3 +103,47 @@ def test_serie_mensal_mostra_meses_sem_acidentes(cliente):
     meses = cliente.get("/serie-mensal", params={"br": 485}).json()["meses"]
     assert len(meses) == 35
     assert sum(m["acidentes"] for m in meses) == 9
+
+
+def primeiros(ranking):
+    return [
+        (t["br"], t["km_inicial"], t["acidentes"], t["mortos"], pytest.approx(t["percentual_graves"], abs=0.11))
+        for t in ranking["trechos"][:5]
+    ]
+
+
+def test_ranking_por_acidentes(cliente):
+    ranking = cliente.get("/trechos", params={"data_inicio": "2025-01-01"}).json()
+    assert primeiros(ranking) == [
+        (116, 180, 624, 26, 17.0),
+        (116, 170, 561, 19, 17.5),
+        (40, 110, 511, 13, 14.5),
+        (101, 320, 485, 13, 11.3),
+        (101, 310, 411, 12, 12.4),
+    ]
+    assert (len(ranking["trechos"]), ranking["fora_do_minimo"]) == (169, 0)
+
+
+def test_ranking_por_gravidade(cliente):
+    params = {"data_inicio": "2025-01-01", "ordem": "gravidade", "minimo": 50}
+    ranking = cliente.get("/trechos", params=params).json()
+    assert primeiros(ranking) == [
+        (101, 450, 51, 6, 41.2),
+        (393, 250, 50, 7, 36.0),
+        (101, 400, 119, 20, 31.9),
+        (40, 50, 80, 8, 31.2),
+        (101, 410, 90, 4, 31.1),
+    ]
+    assert (len(ranking["trechos"]), ranking["fora_do_minimo"]) == (69, 100)
+
+
+def test_ranking_por_gravidade_usa_minimo_de_30(cliente):
+    ranking = cliente.get("/trechos", params={"ordem": "gravidade"}).json()
+    assert ranking["minimo"] == 30
+    assert min(t["acidentes"] for t in ranking["trechos"]) >= 30
+
+
+def test_minimo_nao_vale_no_ranking_por_acidentes(cliente):
+    resposta = cliente.get("/trechos", params={"minimo": 50})
+    assert resposta.status_code == 422
+    assert resposta.json()["campos"][0]["campo"] == "minimo"

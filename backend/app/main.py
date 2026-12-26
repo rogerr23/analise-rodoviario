@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-from app.api import filtros, resumo, serie_mensal
+from app.api import filtros, resumo, serie_mensal, trechos
 from app.erros import registrar_erros
 
 app = FastAPI(
@@ -13,3 +13,4 @@ registrar_erros(app)
 app.include_router(filtros.router)
 app.include_router(resumo.router)
 app.include_router(serie_mensal.router)
+app.include_router(trechos.router)

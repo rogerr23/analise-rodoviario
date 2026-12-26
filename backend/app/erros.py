@@ -40,6 +40,8 @@ def traduzir(erro: dict) -> str:
         return "Este filtro não existe."
     if tipo == "literal_error":
         return f"Use um destes valores: {erro['ctx']['expected'].replace(' or ', ' ou ')}."
+    if tipo == "greater_than_equal":
+        return f"Use um número a partir de {erro['ctx']['ge']}."
     if tipo.startswith("date"):
         return "Use uma data válida no formato AAAA-MM-DD."
     if tipo.startswith("int"):
