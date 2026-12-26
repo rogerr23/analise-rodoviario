@@ -42,12 +42,15 @@ analise-rodoviario-rj/
 | `GET /resumo` | totais e variação entre períodos |
 | `GET /acidentes/mapa` | pontos em GeoJSON, só com os campos do mapa |
 | `GET /trechos?ordem=acidentes` ou `ordem=gravidade` | ranking |
-| `GET /trechos/{br}/{km_inicial}` | dados do painel |
+| `GET /trechos/{br}/{km_inicial}` | dados do painel, com a posição do trecho em relação ao Brasil |
 | `GET /serie-mensal` | evolução por mês |
-| `GET /trechos/variacao` | trechos com maior alta e queda |
-| `GET /filtros` | rodovias e período disponíveis |
+| `GET /trechos/variacao?meses=6` | trechos com maior alta e queda; `meses` aceita 1, 3, 6, 9 ou 12 (padrão 6) |
+| `GET /filtros` | rodovias e período disponíveis, com a data do último dado |
+| `GET /acidentes/exportar` | CSV com os filtros aplicados |
 
 Filtros comuns: `br`, `data_inicio`, `data_fim`, `grave`, `fase_dia`, `tipo_acidente`, `moto` e `ocultar_suspeitos`. O ranking de gravidade recebe também `minimo` (padrão 30). No MVP, a API fixa `uf = RJ`.
+
+`/trechos/variacao` compara os últimos `meses` com dados com os mesmos meses do ano anterior, exige 20 acidentes somados nos dois períodos e ordena pela diferença em número de acidentes.
 
 ## Rodar a carga
 

@@ -3,7 +3,7 @@
 ## Entra no MVP
 - **Situação atual:** último mês com dados, comparado com o mesmo mês dos anos anteriores.
 - **Histórico:** evolução mensal de acidentes, mortos e feridos graves.
-- **O que mudou:** trechos com maior alta e maior queda, com número mínimo de casos para não destacar oscilação pequena.
+- **O que mudou:** trechos com maior alta e maior queda, com número mínimo de casos para não destacar oscilação pequena. O analista escolhe o período: 1, 3, 6, 9 ou 12 meses (padrão 6).
 - Exportar em CSV o que está filtrado.
 - Mapa do RJ com pontos agrupados e mancha de calor.
 - Ranking de trechos com dois modos: mais acidentes e mais graves, este com mínimo de acidentes ajustável (padrão 30).
@@ -34,8 +34,9 @@
 **Pronto quando:** os totais de [dados.md](dados.md) batem, e rodar a carga duas vezes não muda nenhuma contagem.
 
 ### Fase 2: API
-- [ ] Rotas de [arquitetura.md](arquitetura.md), com filtros.
-- [ ] Testes dos dois rankings contra [dados.md](dados.md).
+- [ ] Base do FastAPI, com conexão ao banco e filtros comuns em um lugar só.
+- [ ] Rotas de [arquitetura.md](arquitetura.md), com filtros. Todas leem de `acidentes_rj`, menos a comparação com o Brasil.
+- [ ] Testes só do essencial: rankings e resumo contra [dados.md](dados.md), filtros de moto e de locais suspeitos, e nenhum dado de outro estado.
 - [ ] Erro claro para filtro inválido.
 
 **Pronto quando:** os testes passam e as rotas podem ser usadas pela documentação do FastAPI.
