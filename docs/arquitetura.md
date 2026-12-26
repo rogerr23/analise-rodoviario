@@ -1,0 +1,65 @@
+# Arquitetura
+
+- **Backend:** Python, FastAPI, Pydantic, SQLAlchemy, Alembic, pytest.
+- **Carga:** pandas, em script de linha de comando.
+- **Banco:** PostgreSQL.
+- **Frontend:** React, TypeScript, Vite, TanStack Query, MapLibre e Recharts.
+- **Ambiente:** Docker Compose.
+
+O MapLibre já faz agrupamento e mancha de calor, o que basta para os cerca de 12,5 mil pontos do RJ.
+
+```text
+analise-rodoviario-rj/
+├── CLAUDE.md
+├── README.md
+├── docs/
+├── docker-compose.yml
+├── data/raw/            # CSVs originais, fora do Git
+├── backend/
+│   ├── app/
+│   │   ├── api/         # rotas
+│   │   ├── services/    # regras: trecho, gravidade, comparação
+│   │   ├── repositories/# consultas SQL
+│   │   └── models/
+│   ├── etl/             # leitura, validação e carga
+│   ├── alembic/
+│   └── tests/
+└── frontend/src/
+    ├── features/        # mapa, ranking, painel
+    └── api/
+```
+
+## Modelo inicial
+- `acidentes`: uma linha por acidente, com `id` da PRF como chave primária, colunas da origem e campos calculados.
+- `acidentes_rj`: view de `acidentes` só com o RJ, lida pela API (ver D1).
+- `veiculos` e `pessoas`: só quando entrar o perfil das vítimas. Moto já está resumida em colunas de `acidentes`.
+- `cargas`: uma linha por carga de um ano, com o nome e o hash dos dois arquivos, linhas lidas, gravadas e rejeitadas, e data.
+- Índices iniciais: `(uf, br, trecho_km_inicial)` e `(uf, data)`. Confirmar com `EXPLAIN ANALYZE`.
+
+## API inicial
+| Rota | Retorno |
+|---|---|
+| `GET /resumo` | totais e variação entre períodos |
+| `GET /acidentes/mapa` | pontos em GeoJSON, só com os campos do mapa |
+| `GET /trechos?ordem=acidentes` ou `ordem=gravidade` | ranking |
+| `GET /trechos/{br}/{km_inicial}` | dados do painel |
+| `GET /serie-mensal` | evolução por mês |
+| `GET /trechos/variacao` | trechos com maior alta e queda |
+| `GET /filtros` | rodovias e período disponíveis |
+
+Filtros comuns: `br`, `data_inicio`, `data_fim`, `grave`, `fase_dia`, `tipo_acidente`, `moto` e `ocultar_suspeitos`. O ranking de gravidade recebe também `minimo` (padrão 30). No MVP, a API fixa `uf = RJ`.
+
+## Rodar a carga
+
+Na raiz do projeto, com o Docker aberto e os CSVs em `data/raw/`:
+
+```bash
+docker compose up -d --wait
+cd backend
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/alembic upgrade head
+.venv/bin/python -m etl.carga 2024 2025 2026
+.venv/bin/pytest
+```
+
+Para atualizar um ano, troque os dois arquivos dele e rode a carga só com esse ano. Os testes usam um banco separado, `analise_teste`.

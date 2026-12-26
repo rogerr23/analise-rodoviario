@@ -1,0 +1,65 @@
+# Escopo e fases
+
+## Entra no MVP
+- **Situação atual:** último mês com dados, comparado com o mesmo mês dos anos anteriores.
+- **Histórico:** evolução mensal de acidentes, mortos e feridos graves.
+- **O que mudou:** trechos com maior alta e maior queda, com número mínimo de casos para não destacar oscilação pequena.
+- Exportar em CSV o que está filtrado.
+- Mapa do RJ com pontos agrupados e mancha de calor.
+- Ranking de trechos com dois modos: mais acidentes e mais graves, este com mínimo de acidentes ajustável (padrão 30).
+- Painel do trecho: hora, dia da semana, causa, tipo de acidente, tipo de pista e clima.
+- Filtros: rodovia, período, gravidade, noite, atropelamento de pedestre, moto e ocultar locais suspeitos.
+- Comparação entre dois períodos com os mesmos meses.
+- Posição do trecho em relação ao Brasil (depende de D1).
+
+## Fica fora do MVP
+- Login, IA, previsão, tempo real, Redis, filas e microfrontend.
+- Seletor de outros estados.
+- Rodovias estaduais: não encontramos base aberta com o ponto exato.
+
+## Depois do MVP
+1. **Vítimas:** perfil das vítimas, com o arquivo por pessoa (ver D11).
+2. **Risco ajustado pelo tráfego:** acidentes por milhão de veículos, com o volume dos pedágios da ANTT. Começar por uma rodovia. Este é o maior diferencial do projeto.
+3. Anos de 2017 a 2023.
+4. Dados do ISP-RJ e da ANTT, com cuidado para não contar o mesmo acidente duas vezes.
+5. Outros estados.
+
+## Fases
+
+### Fase 1: carga
+- [x] Docker Compose com PostgreSQL e migração inicial.
+- [x] Script que lê, valida, transforma e grava um ano.
+- [x] Relatório da carga: linhas lidas, gravadas, rejeitadas e suspeitas.
+
+**Pronto quando:** os totais de [dados.md](dados.md) batem, e rodar a carga duas vezes não muda nenhuma contagem.
+
+### Fase 2: API
+- [ ] Rotas de [arquitetura.md](arquitetura.md), com filtros.
+- [ ] Testes dos dois rankings contra [dados.md](dados.md).
+- [ ] Erro claro para filtro inválido.
+
+**Pronto quando:** os testes passam e as rotas podem ser usadas pela documentação do FastAPI.
+
+### Fase 3: tela
+- [ ] Situação atual, evolução mensal e trechos que mais mudaram.
+- [ ] Mapa com pontos agrupados e mancha de calor.
+- [ ] Ranking com os dois modos; clicar em um trecho move o mapa e abre o painel.
+- [ ] Filtros e comparação de períodos.
+- [ ] Estados de carregando, vazio e erro.
+
+**Pronto quando:** um analista que nunca viu o projeto responde, em até um minuto, se o último mês piorou e qual trecho mais contribuiu.
+
+### Fase 4: publicação
+- [ ] README com imagens, fonte dos dados, limitações e três descobertas.
+- [ ] Testes rodando no GitHub Actions.
+- [ ] Projeto sobe com um comando.
+
+**Pronto quando:** outra pessoa clona o repositório e roda seguindo só o README.
+
+## Limitações que o produto deve mostrar
+
+- Só rodovias federais, e só acidentes registrados pela PRF.
+- Sem ajuste por volume de tráfego no MVP.
+- 2026 incompleto.
+- Alguns registros têm km, rodovia ou coordenada incoerentes.
+- A causa é a informada no registro da PRF, não uma conclusão deste projeto.
