@@ -52,6 +52,16 @@ Filtros comuns: `br`, `data_inicio`, `data_fim`, `grave`, `fase_dia`, `tipo_acid
 
 `/trechos/variacao` compara os últimos `meses` com dados com os mesmos meses do ano anterior, exige 20 acidentes somados nos dois períodos e ordena pela diferença em número de acidentes.
 
+## Rodar a API
+
+Depois da carga, na pasta `backend`:
+
+```bash
+.venv/bin/uvicorn app.main:app --reload
+```
+
+As rotas podem ser testadas em <http://localhost:8000/docs>.
+
 ## Rodar a carga
 
 Na raiz do projeto, com o Docker aberto e os CSVs em `data/raw/`:
