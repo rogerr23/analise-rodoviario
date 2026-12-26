@@ -1,17 +1,16 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from app.banco import Conexao
 from app.models.filtros import FiltrosDisponiveis
-from app.repositories import filtros as repositorio
+from app.repositories.filtros import listar_rodovias
+from app.services.filtros import periodo_dos_dados
 
 router = APIRouter(tags=["filtros"])
 
 
 @router.get("/filtros", summary="Rodovias e período disponíveis")
 def obter_filtros(conexao: Conexao) -> FiltrosDisponiveis:
-    inicio, fim = repositorio.buscar_periodo(conexao)
-    if inicio is None or fim is None:
-        raise HTTPException(503, "Banco sem dados. Rode a carga antes de usar a API.")
+    dados = periodo_dos_dados(conexao)
     return FiltrosDisponiveis(
-        rodovias=repositorio.listar_rodovias(conexao), data_inicio=inicio, data_fim=fim
+        rodovias=listar_rodovias(conexao), data_inicio=dados.inicio, data_fim=dados.fim
     )

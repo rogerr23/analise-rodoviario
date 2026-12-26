@@ -50,6 +50,10 @@ analise-rodoviario-rj/
 
 Filtros comuns: `br`, `data_inicio`, `data_fim`, `grave`, `fase_dia`, `tipo_acidente`, `moto` e `ocultar_suspeitos`. O ranking de gravidade recebe também `minimo` (padrão 30). No MVP, a API fixa `uf = RJ`.
 
+Um filtro inválido, ou com nome desconhecido, devolve 422 com o campo e a mensagem em português.
+
+`/resumo` sem datas usa o último mês com dados. O período é cortado no que existe no banco e comparado com os mesmos meses de cada ano anterior. Se o ano anterior não estiver inteiro no banco, ou o período passar de 12 meses, não há comparação.
+
 `/trechos/variacao` compara os últimos `meses` com dados com os mesmos meses do ano anterior, exige 20 acidentes somados nos dois períodos e ordena pela diferença em número de acidentes.
 
 ## Rodar a API

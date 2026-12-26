@@ -26,3 +26,62 @@ def test_filtros_so_traz_o_rj(cliente):
         "data_inicio": "2024-01-01",
         "data_fim": "2026-11-30",
     }
+
+
+JAN_A_NOV = {"data_inicio": "2026-01-01", "data_fim": "2026-11-30"}
+
+
+def test_resumo_compara_com_os_mesmos_meses(cliente):
+    resumo = cliente.get("/resumo", params=JAN_A_NOV).json()
+    ano_2025, ano_2024 = resumo["comparacoes"]
+
+    assert (resumo["totais"]["acidentes"], resumo["totais"]["mortos"]) == (6104, 332)
+    assert (ano_2025["totais"]["acidentes"], ano_2025["totais"]["mortos"]) == (5754, 304)
+    assert (ano_2024["totais"]["acidentes"], ano_2024["totais"]["mortos"]) == (5800, 290)
+    assert (ano_2025["variacao"]["acidentes"], ano_2025["variacao"]["mortos"]) == (6.1, 9.2)
+
+
+def test_resumo_sem_datas_usa_o_ultimo_mes(cliente):
+    resumo = cliente.get("/resumo").json()
+    assert (resumo["data_inicio"], resumo["data_fim"]) == ("2026-11-01", "2026-11-30")
+    assert [c["data_inicio"] for c in resumo["comparacoes"]] == ["2025-11-01", "2024-11-01"]
+
+
+def test_resumo_nao_compara_ano_incompleto_com_completo(cliente):
+    ate_dezembro = {"data_inicio": "2026-01-01", "data_fim": "2026-12-31"}
+    assert (
+        cliente.get("/resumo", params=ate_dezembro).json()
+        == cliente.get("/resumo", params=JAN_A_NOV).json()
+    )
+
+
+def test_resumo_sem_ano_anterior_nao_inventa_variacao(cliente):
+    params = {"data_inicio": "2024-01-01", "data_fim": "2024-12-31"}
+    resumo = cliente.get("/resumo", params=params).json()
+    assert resumo["totais"]["acidentes"] == 6393
+    assert resumo["comparacoes"] == []
+
+
+@pytest.mark.parametrize("filtro, acidentes", [
+    ({"moto": True}, 3320),
+    ({"ocultar_suspeitos": True}, 6104 - 178),
+])
+def test_filtros_de_moto_e_de_locais_suspeitos(cliente, filtro, acidentes):
+    resumo = cliente.get("/resumo", params=JAN_A_NOV | filtro).json()
+    assert resumo["totais"]["acidentes"] == acidentes
+
+
+@pytest.mark.parametrize("params, campo", [
+    ({"br": "abc"}, "br"),
+    ({"br": 999}, "br"),
+    ({"data_inicio": "30/11/2026"}, "data_inicio"),
+    ({"data_inicio": "2026-11-30", "data_fim": "2026-01-01"}, "data_inicio"),
+    ({"data_inicio": "2027-01-01"}, "data_inicio"),
+    ({"fase_dia": "noite"}, "fase_dia"),
+    ({"tipo_acidente": "Colisão"}, "tipo_acidente"),
+    ({"uf": "SP"}, "uf"),
+])
+def test_filtro_invalido_diz_o_campo(cliente, params, campo):
+    resposta = cliente.get("/resumo", params=params)
+    assert resposta.status_code == 422
+    assert [c["campo"] for c in resposta.json()["campos"]] == [campo]
