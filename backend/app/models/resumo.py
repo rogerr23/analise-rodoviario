@@ -1,6 +1,6 @@
 from datetime import date
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class Totais(BaseModel):
@@ -8,7 +8,11 @@ class Totais(BaseModel):
     mortos: int
     feridos_graves: int
     acidentes_graves: int = Field(description="Com pelo menos um morto ou ferido grave")
-    percentual_graves: float | None = Field(description="Nulo se não houver acidentes")
+
+    @computed_field(description="Nulo se não houver acidentes")
+    @property
+    def percentual_graves(self) -> float | None:
+        return round(100 * self.acidentes_graves / self.acidentes, 1) if self.acidentes else None
 
 
 class Variacao(BaseModel):

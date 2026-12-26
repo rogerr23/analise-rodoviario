@@ -85,3 +85,21 @@ def test_filtro_invalido_diz_o_campo(cliente, params, campo):
     resposta = cliente.get("/resumo", params=params)
     assert resposta.status_code == 422
     assert [c["campo"] for c in resposta.json()["campos"]] == [campo]
+
+
+def test_serie_mensal_soma_os_totais_de_cada_ano(cliente):
+    meses = cliente.get("/serie-mensal").json()["meses"]
+    assert (meses[0]["mes"], meses[-1]["mes"], len(meses)) == ("2024-01-01", "2026-11-01", 35)
+
+    def somar(ano):
+        do_ano = [m for m in meses if m["mes"].startswith(ano)]
+        return sum(m["acidentes"] for m in do_ano), sum(m["mortos"] for m in do_ano)
+
+    assert [somar(ano) for ano in ("2024", "2025", "2026")] == [(6393, 333), (6428, 330), (6104, 332)]
+
+
+def test_serie_mensal_mostra_meses_sem_acidentes(cliente):
+    """A BR-485 tem 9 acidentes em 35 meses."""
+    meses = cliente.get("/serie-mensal", params={"br": 485}).json()["meses"]
+    assert len(meses) == 35
+    assert sum(m["acidentes"] for m in meses) == 9

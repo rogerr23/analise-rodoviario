@@ -9,10 +9,7 @@ from app.services.filtros import (
 
 
 def calcular_totais(conexao: Connection, filtros: Filtros, periodo: Periodo) -> Totais:
-    linha = somar_totais(conexao, filtros, *periodo)
-    acidentes = linha["acidentes"]
-    percentual = round(100 * linha["acidentes_graves"] / acidentes, 1) if acidentes else None
-    return Totais(**linha, percentual_graves=percentual)
+    return Totais(**somar_totais(conexao, filtros, *periodo))
 
 
 def variacao_percentual(antes: int, depois: int) -> float | None:

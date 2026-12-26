@@ -54,6 +54,8 @@ Um filtro inválido, ou com nome desconhecido, devolve 422 com o campo e a mensa
 
 `/resumo` sem datas usa o último mês com dados. O período é cortado no que existe no banco e comparado com os mesmos meses de cada ano anterior. Se o ano anterior não estiver inteiro no banco, ou o período passar de 12 meses, não há comparação.
 
+`/serie-mensal` sem datas traz todos os meses do banco. Meses sem acidentes aparecem com zero. Se o período começar ou terminar no meio de um mês, esse mês conta só os dias pedidos.
+
 `/trechos/variacao` compara os últimos `meses` com dados com os mesmos meses do ano anterior, exige 20 acidentes somados nos dois períodos e ordena pela diferença em número de acidentes.
 
 ## Rodar a API
