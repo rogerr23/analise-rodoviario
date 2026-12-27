@@ -4,13 +4,14 @@ import { useResumoDoUltimoMes } from "../../api/resumo";
 import { MESES, type Meses, useVariacao } from "../../api/variacao";
 import { Bloco } from "../../componentes/Bloco";
 import { Carregando, Erro } from "../../componentes/Estados";
+import type { Filtros } from "../../filtros";
 import { formatarPeriodo } from "../../formatos";
 import { ResumoDoMes } from "./ResumoDoMes";
 import { TrechosQueMudaram } from "./TrechosQueMudaram";
 
 /** Sempre o período mais recente: o filtro de datas da tela não muda este bloco (D15). */
-export function SituacaoAtual() {
-  const resumo = useResumoDoUltimoMes();
+export function SituacaoAtual({ filtros }: { filtros: Filtros }) {
+  const resumo = useResumoDoUltimoMes(filtros);
   const { data } = resumo;
 
   return (
@@ -27,24 +28,28 @@ export function SituacaoAtual() {
           tentando={resumo.isFetching}
         />
       )}
-      {data && <ResumoDoMes resumo={data} />}
-      <TrechosDoMes />
-      <Tendencia />
+      {data && (
+        <div className={resumo.isPlaceholderData ? "atualizando" : undefined}>
+          <ResumoDoMes resumo={data} soGraves={filtros.soGraves} />
+        </div>
+      )}
+      <TrechosDoMes filtros={filtros} />
+      <Tendencia filtros={filtros} />
     </Bloco>
   );
 }
 
-function TrechosDoMes() {
+function TrechosDoMes({ filtros }: { filtros: Filtros }) {
   return (
     <section className="secao">
       <h3>Trechos que mais mudaram no mês</h3>
       <p className="aviso">Em um mês só, parte da mudança é acaso. Compare com a tendência abaixo.</p>
-      <ConteudoVariacao meses={1} />
+      <ConteudoVariacao filtros={filtros} meses={1} />
     </section>
   );
 }
 
-function Tendencia() {
+function Tendencia({ filtros }: { filtros: Filtros }) {
   const [meses, setMeses] = useState<Meses>(6);
   return (
     <section className="secao">
@@ -64,13 +69,13 @@ function Tendencia() {
       {meses <= 3 && (
         <p className="aviso">Em períodos curtos, poucos trechos podem ser comparados.</p>
       )}
-      <ConteudoVariacao meses={meses} />
+      <ConteudoVariacao filtros={filtros} meses={meses} />
     </section>
   );
 }
 
-function ConteudoVariacao({ meses }: { meses: Meses }) {
-  const variacao = useVariacao(meses);
+function ConteudoVariacao({ filtros, meses }: { filtros: Filtros; meses: Meses }) {
+  const variacao = useVariacao(filtros, meses);
   if (variacao.isPending) return <Carregando />;
   if (variacao.isError) {
     return (

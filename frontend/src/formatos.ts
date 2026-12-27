@@ -30,8 +30,18 @@ export function formatarPeriodo(inicio: string, fim: string): string {
   return `${b.mes} de ${b.ano}`;
 }
 
+/** Um período da tela, em AAAA-MM, ou todo o período do banco. */
+export function formatarMeses(periodo: { inicio: string; fim: string }): string {
+  return formatarPeriodo(periodo.inicio, periodo.fim);
+}
+
 export function formatarNumero(numero: number): string {
   return numero.toLocaleString("pt-BR");
+}
+
+/** Sempre com uma casa: 20,0%. */
+export function formatarPercentual(numero: number): string {
+  return `${numero.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
 /** Com sinal: +13, −8 ou 0. */

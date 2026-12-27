@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { type Filtros, parametrosComData, parametrosSemData } from "../filtros";
 import { buscar } from "./cliente";
 
 export type Totais = {
@@ -27,9 +28,19 @@ export type Resumo = {
 };
 
 /** Sem datas, a API usa o último mês com dados. */
-export function useResumoDoUltimoMes() {
+export function useResumoDoUltimoMes(filtros: Filtros) {
+  return useResumo(parametrosSemData(filtros));
+}
+
+export function useResumoDoPeriodo(filtros: Filtros) {
+  return useResumo(parametrosComData(filtros), filtros.periodo !== null);
+}
+
+function useResumo(parametros: URLSearchParams, ligado = true) {
   return useQuery({
-    queryKey: ["resumo", "ultimo-mes"],
-    queryFn: ({ signal }) => buscar<Resumo>("/resumo", signal),
+    queryKey: ["resumo", parametros.toString()],
+    queryFn: ({ signal }) => buscar<Resumo>("/resumo", parametros, signal),
+    placeholderData: keepPreviousData,
+    enabled: ligado,
   });
 }

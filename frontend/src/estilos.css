@@ -149,7 +149,8 @@ main {
   display: grid;
   gap: 16px;
   grid-template:
-    "situacao mapa" minmax(480px, calc(100vh - 110px))
+    "situacao mapa" minmax(480px, calc(100vh - 190px))
+    "comparacao comparacao" auto
     "evolucao evolucao" auto
     "ranking ranking" auto
     / 340px minmax(0, 1fr);
@@ -162,6 +163,10 @@ main {
 
 .area-mapa {
   grid-area: mapa;
+}
+
+.area-comparacao {
+  grid-area: comparacao;
 }
 
 .area-evolucao {
@@ -313,6 +318,84 @@ main {
   opacity: 0.55;
 }
 
+/* Os filtros valem para a tela toda, então ficam à vista durante a rolagem. */
+.filtros {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: -16px -20px 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--linha);
+  background: var(--fundo);
+}
+
+.filtros label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.filtros-acoes {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.filtros-marcas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filtros button[aria-pressed="true"],
+.alternador button[aria-pressed="true"] {
+  border-color: var(--destaque);
+  background: var(--destaque);
+  color: #262b31;
+  font-weight: 600;
+}
+
+.botao {
+  padding: 6px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--painel);
+  color: var(--texto);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.botao:hover {
+  border-color: var(--destaque);
+}
+
+.tabela-comparacao {
+  max-width: 760px;
+  font-size: 0.875rem;
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
+.mapa-vazio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.mapa-vazio .estado {
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--painel);
+}
+
 .mapa-barra {
   display: flex;
   flex-wrap: wrap;
@@ -340,13 +423,6 @@ main {
 .alternador button:last-of-type {
   margin-left: -1px;
   border-radius: 0 6px 6px 0;
-}
-
-.alternador button[aria-pressed="true"] {
-  border-color: var(--destaque);
-  background: var(--destaque);
-  color: #262b31;
-  font-weight: 600;
 }
 
 .mapa-area {
@@ -489,10 +565,19 @@ main {
 }
 
 @media (max-width: 900px) {
+  .filtros {
+    position: static;
+  }
+
+  .filtros-acoes {
+    margin-left: 0;
+  }
+
   .grade {
     grid-template:
       "situacao" auto
       "mapa" auto
+      "comparacao" auto
       "evolucao" auto
       "ranking" auto
       / minmax(0, 1fr);

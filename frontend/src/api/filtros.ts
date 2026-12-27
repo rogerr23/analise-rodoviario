@@ -12,6 +12,6 @@ export type FiltrosDisponiveis = {
 export function useFiltrosDisponiveis() {
   return useQuery({
     queryKey: ["filtros"],
-    queryFn: ({ signal }) => buscar<FiltrosDisponiveis>("/filtros", signal),
+    queryFn: ({ signal }) => buscar<FiltrosDisponiveis>("/filtros", undefined, signal),
   });
 }

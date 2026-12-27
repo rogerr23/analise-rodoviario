@@ -2,7 +2,9 @@ import { FAIXAS_GRAVES, MINIMO_PERCENTUAL, type Modo } from "./regras";
 
 const [F1, F2] = FAIXAS_GRAVES;
 
-export function Legenda({ modo }: { modo: Modo }) {
+type LegendaProps = { modo: Modo; soGraves: boolean };
+
+export function Legenda({ modo, soGraves }: LegendaProps) {
   if (modo === "calor") {
     return (
       <div className="legenda">
@@ -27,6 +29,9 @@ export function Legenda({ modo }: { modo: Modo }) {
         <Item classe="alta">{F2}% ou mais</Item>
         <Item classe="neutro">Menos de {MINIMO_PERCENTUAL} acidentes</Item>
       </ul>
+      {soGraves && (
+        <p className="aviso">Com o filtro de graves, todo grupo tem 100% de graves.</p>
+      )}
       <strong>Um acidente</strong>
       <ul>
         <Item classe="alta">Grave</Item>

@@ -10,7 +10,9 @@ const LINHAS: { campo: keyof Totais; nome: string }[] = [
   { campo: "feridos_graves", nome: "Feridos graves" },
 ];
 
-export function ResumoDoMes({ resumo }: { resumo: Resumo }) {
+type ResumoDoMesProps = { resumo: Resumo; soGraves: boolean };
+
+export function ResumoDoMes({ resumo, soGraves }: ResumoDoMesProps) {
   const { totais, comparacoes } = resumo;
   const anterior = comparacoes[0];
   const colunas = [resumo, ...comparacoes];
@@ -18,7 +20,7 @@ export function ResumoDoMes({ resumo }: { resumo: Resumo }) {
   return (
     <div>
       <p className="numero-principal">
-        {formatarNumero(totais.acidentes)} <span>acidentes</span>
+        {formatarNumero(totais.acidentes)} <span>{soGraves ? "acidentes graves" : "acidentes"}</span>
       </p>
       {anterior ? (
         <>
@@ -30,7 +32,7 @@ export function ResumoDoMes({ resumo }: { resumo: Resumo }) {
               </Mudanca>
             </p>
           )}
-          <p className="frase">{resumirMes(anterior.totais, totais)}</p>
+          <p className="frase">{resumirMes(anterior.totais, totais, soGraves)}</p>
         </>
       ) : (
         <p className="suave">Não há o mesmo mês de um ano anterior para comparar.</p>

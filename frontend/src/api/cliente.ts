@@ -14,10 +14,19 @@ const SEM_CONEXAO = "Não foi possível falar com a API. Confira se ela está li
 
 type CorpoDeErro = { detail?: string; campos?: { campo: string; mensagem: string }[] };
 
-export async function buscar<T>(rota: string, sinal?: AbortSignal): Promise<T> {
+export function montarEndereco(rota: string, parametros?: URLSearchParams): string {
+  const consulta = parametros?.toString();
+  return `/api${rota}${consulta ? `?${consulta}` : ""}`;
+}
+
+export async function buscar<T>(
+  rota: string,
+  parametros?: URLSearchParams,
+  sinal?: AbortSignal,
+): Promise<T> {
   let resposta: Response;
   try {
-    resposta = await fetch(`/api${rota}`, { signal: sinal });
+    resposta = await fetch(montarEndereco(rota, parametros), { signal: sinal });
   } catch (erro) {
     if (sinal?.aborted) throw erro; // pedido cancelado pela própria tela
     throw new ErroApi(SEM_CONEXAO, false);

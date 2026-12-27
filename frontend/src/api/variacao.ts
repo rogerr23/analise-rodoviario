@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { type Filtros, parametrosSemData } from "../filtros";
 import { buscar } from "./cliente";
 
 /** Períodos que o analista pode escolher (D12). */
@@ -28,11 +29,13 @@ export type Variacao = {
   quedas: TrechoVariacao[];
 };
 
-export function useVariacao(meses: Meses) {
+export function useVariacao(filtros: Filtros, meses: Meses) {
+  const parametros = parametrosSemData(filtros);
+  parametros.set("meses", String(meses));
   return useQuery({
-    queryKey: ["variacao", meses],
-    queryFn: ({ signal }) => buscar<Variacao>(`/trechos/variacao?meses=${meses}`, signal),
-    // Ao trocar o período, a lista antiga fica na tela até a nova chegar.
+    queryKey: ["variacao", parametros.toString()],
+    queryFn: ({ signal }) => buscar<Variacao>("/trechos/variacao", parametros, signal),
+    // Ao trocar o período ou um filtro, a lista antiga fica na tela até a nova chegar.
     placeholderData: keepPreviousData,
   });
 }

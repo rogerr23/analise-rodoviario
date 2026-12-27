@@ -1,9 +1,15 @@
-import { useFiltrosDisponiveis } from "./api/filtros";
+import { useState } from "react";
+
+import { type FiltrosDisponiveis, useFiltrosDisponiveis } from "./api/filtros";
 import { Bloco } from "./componentes/Bloco";
 import { Cabecalho } from "./componentes/Cabecalho";
 import { Carregando, Erro, Vazio } from "./componentes/Estados";
+import { ComparacaoPeriodos } from "./features/comparacao/ComparacaoPeriodos";
+import { BarraFiltros } from "./features/filtros/BarraFiltros";
 import { BlocoMapa } from "./features/mapa/BlocoMapa";
 import { SituacaoAtual } from "./features/situacao/SituacaoAtual";
+import { type Filtros, SEM_FILTROS } from "./filtros";
+import { formatarMeses } from "./formatos";
 import { type Tema, useTema } from "./tema/useTema";
 
 export function App() {
@@ -33,20 +39,32 @@ function Conteudo({ tema }: { tema: Tema }) {
     );
   }
 
+  return <Painel tema={tema} disponiveis={filtros.data} />;
+}
+
+function Painel({ tema, disponiveis }: { tema: Tema; disponiveis: FiltrosDisponiveis }) {
+  const [filtros, setFiltros] = useState<Filtros>(SEM_FILTROS);
+  const periodo = formatarMeses(
+    filtros.periodo ?? { inicio: disponiveis.data_inicio, fim: disponiveis.data_fim },
+  );
+
+  // Parte sempre do valor mais novo: dois cliques seguidos não se anulam.
+  const mudar = (parte: Partial<Filtros>) => setFiltros((atuais) => ({ ...atuais, ...parte }));
+
   return (
-    <div className="grade">
-      <SituacaoAtual />
-      <BlocoMapa
-        tema={tema}
-        dataInicio={filtros.data.data_inicio}
-        dataFim={filtros.data.data_fim}
-      />
-      <Bloco titulo="Evolução mensal" className="area-evolucao">
-        <Vazio texto="Em construção: parte 5." />
-      </Bloco>
-      <Bloco titulo="Ranking de trechos" className="area-ranking">
-        <Vazio texto="Em construção: parte 5." />
-      </Bloco>
-    </div>
+    <>
+      <BarraFiltros filtros={filtros} aoMudar={mudar} disponiveis={disponiveis} />
+      <div className="grade">
+        <SituacaoAtual filtros={filtros} />
+        <BlocoMapa tema={tema} filtros={filtros} periodo={periodo} />
+        <ComparacaoPeriodos filtros={filtros} />
+        <Bloco titulo="Evolução mensal" className="area-evolucao">
+          <Vazio texto="Em construção: parte 5." />
+        </Bloco>
+        <Bloco titulo="Ranking de trechos" className="area-ranking">
+          <Vazio texto="Em construção: parte 5." />
+        </Bloco>
+      </div>
+    </>
   );
 }

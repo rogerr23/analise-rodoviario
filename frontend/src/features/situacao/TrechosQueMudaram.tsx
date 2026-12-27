@@ -6,6 +6,14 @@ const QUANTOS = 3;
 
 export function TrechosQueMudaram({ variacao }: { variacao: Variacao }) {
   const total = variacao.comparados + variacao.fora_do_minimo;
+  if (variacao.comparados === 0) {
+    return (
+      <p className="suave">
+        Nenhum trecho soma {variacao.minimo} acidentes nos dois períodos com estes filtros. Não dá
+        para comparar.
+      </p>
+    );
+  }
   return (
     <>
       <Lista titulo="Maiores altas" trechos={variacao.altas} vazio="Nenhum trecho teve alta." />
