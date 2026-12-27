@@ -10,6 +10,16 @@
   --erro: #b3261e;
   --alta: #b3261e;
   --queda: #1c6b4a;
+  --mapa-borda: #ffffff;
+  --mapa-neutro: #66717d;
+  --mapa-neutro-texto: #ffffff;
+  --mapa-baixa: #fbd08a;
+  --mapa-media: #ee8a3a;
+  --mapa-alta: #b0301c;
+  --mapa-calor-1: #fbd08a;
+  --mapa-calor-2: #f3a14c;
+  --mapa-calor-3: #dd6328;
+  --mapa-calor-4: #96230f;
 }
 
 :root[data-tema="escuro"] {
@@ -23,6 +33,15 @@
   --erro: #ffc4ba;
   --alta: #ffc4ba;
   --queda: #b5ecd0;
+  --mapa-borda: #ffffff;
+  --mapa-neutro: #c3cbd5;
+  --mapa-alta: #d8432b;
+  --mapa-neutro-texto: #262b31;
+  /* Na mancha, o mais claro é o mais intenso: sobre fundo escuro é o que salta. */
+  --mapa-calor-1: #8a5a4a;
+  --mapa-calor-2: #d06a35;
+  --mapa-calor-3: #f7a74a;
+  --mapa-calor-4: #fff0c4;
 }
 
 * {
@@ -294,13 +313,211 @@ main {
   opacity: 0.55;
 }
 
+.mapa-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.alternador {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.alternador button {
+  border-radius: 0;
+}
+
+.alternador button:first-of-type {
+  border-radius: 6px 0 0 6px;
+}
+
+.alternador button:last-of-type {
+  margin-left: -1px;
+  border-radius: 0 6px 6px 0;
+}
+
+.alternador button[aria-pressed="true"] {
+  border-color: var(--destaque);
+  background: var(--destaque);
+  color: #262b31;
+  font-weight: 600;
+}
+
+.mapa-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--fundo);
+}
+
+.mapa-area .mapa {
+  position: absolute;
+  inset: 0;
+}
+
+.mapa-aviso {
+  position: absolute;
+  top: 10px;
+  left: 230px;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--destaque);
+  border-radius: 4px;
+  background: var(--painel);
+  font-size: 0.8125rem;
+}
+
+/* À esquerda, em cima: é o canto que o contorno do RJ deixa livre. */
+.legenda {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 210px;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--painel);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.legenda ul {
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.legenda ul:last-child {
+  margin-bottom: 0;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.marca {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+}
+
+.marca-baixa {
+  background: var(--mapa-baixa);
+}
+
+.marca-media {
+  background: var(--mapa-media);
+}
+
+.marca-alta {
+  background: var(--mapa-alta);
+}
+
+.marca-neutro {
+  background: var(--mapa-neutro);
+}
+
+.marca-anel {
+  border: 3px solid var(--mapa-neutro);
+}
+
+.legenda-calor {
+  height: 10px;
+  margin: 8px 0 2px;
+  border-radius: 5px;
+  background: linear-gradient(
+    to right,
+    var(--mapa-calor-1),
+    var(--mapa-calor-2),
+    var(--mapa-calor-3),
+    var(--mapa-calor-4)
+  );
+}
+
+.legenda-pontas {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* O MapLibre traz o próprio CSS, carregado depois deste; o .mapa-area faz estas regras valerem. */
+.mapa-area .maplibregl-map {
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.mapa-area .maplibregl-popup-content {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 12px 28px 12px 14px;
+  background: var(--painel);
+  color: var(--texto);
+}
+
+.mapa-area .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--painel);
+}
+
+.mapa-area .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--painel);
+}
+
+.balao {
+  font-size: 0.8125rem;
+}
+
+.balao > div + div {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linha);
+}
+
+.balao-titulo {
+  font-weight: 600;
+}
+
 @media (max-width: 900px) {
   .grade {
     grid-template:
       "situacao" auto
-      "mapa" minmax(360px, 70vh)
+      "mapa" auto
       "evolucao" auto
       "ranking" auto
       / minmax(0, 1fr);
+  }
+
+  .mapa-area {
+    flex-direction: column;
+  }
+
+  .mapa-area .mapa {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: 340px;
+  }
+
+  .mapa-aviso {
+    right: 50px;
+    left: 10px;
+  }
+
+  .legenda {
+    position: static;
+    width: auto;
+    border-width: 1px 0 0;
+    border-radius: 0;
   }
 }

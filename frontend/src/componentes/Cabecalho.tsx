@@ -1,10 +1,11 @@
 import { useFiltrosDisponiveis } from "../api/filtros";
 import { formatarData } from "../formatos";
-import { useTema } from "../tema/useTema";
+import type { Tema } from "../tema/useTema";
 
-export function Cabecalho() {
+type CabecalhoProps = { tema: Tema; alternarTema: () => void };
+
+export function Cabecalho({ tema, alternarTema }: CabecalhoProps) {
   const { data } = useFiltrosDisponiveis();
-  const { tema, alternar } = useTema();
 
   return (
     <header className="cabecalho">
@@ -18,7 +19,7 @@ export function Cabecalho() {
             Dados até <strong>{formatarData(data.data_fim)}</strong>
           </p>
         )}
-        <button type="button" onClick={alternar}>
+        <button type="button" onClick={alternarTema}>
           {tema === "claro" ? "Usar tema escuro" : "Usar tema claro"}
         </button>
       </div>

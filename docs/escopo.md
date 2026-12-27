@@ -45,7 +45,7 @@
 - [x] Base do frontend: ligação com a API, dois temas e estrutura da tela.
 - [x] Situação atual e trechos que mais mudaram, no mês e na tendência.
 - [ ] Evolução mensal.
-- [ ] Mapa com pontos agrupados e mancha de calor.
+- [x] Mapa com pontos agrupados e mancha de calor.
 - [ ] Ranking com os dois modos; clicar em um trecho move o mapa e abre o painel.
 - [ ] Filtros e comparação de períodos.
 - [ ] Estados de carregando, vazio e erro.

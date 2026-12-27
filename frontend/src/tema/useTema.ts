@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export type Tema = "claro" | "escuro";
 
@@ -8,12 +8,10 @@ export function useTema() {
     document.documentElement.dataset.tema === "escuro" ? "escuro" : "claro",
   );
 
-  useEffect(() => {
-    document.documentElement.dataset.tema = tema;
-  }, [tema]);
-
   function alternar() {
     const novo = tema === "claro" ? "escuro" : "claro";
+    // Antes de redesenhar: o mapa lê as cores do CSS e precisa encontrar as do tema novo.
+    document.documentElement.dataset.tema = novo;
     setTema(novo);
     try {
       localStorage.setItem("tema", novo);
