@@ -34,7 +34,7 @@ analise-rodoviario-rj/
 - `acidentes_rj`: view de `acidentes` só com o RJ, lida pela API (ver D1).
 - `veiculos` e `pessoas`: só quando entrar o perfil das vítimas. Moto já está resumida em colunas de `acidentes`.
 - `cargas`: uma linha por carga de um ano, com o nome e o hash dos dois arquivos, linhas lidas, gravadas e rejeitadas, e data.
-- Índices iniciais: `(uf, br, trecho_km_inicial)` e `(uf, data)`. Confirmar com `EXPLAIN ANALYZE`.
+- Índices: `(uf, br, trecho_km_inicial)` e `(uf, data)`. Uso confirmado com `EXPLAIN ANALYZE` nas consultas por trecho e por período do RJ.
 
 ## API inicial
 | Rota | Retorno |
@@ -61,6 +61,8 @@ Um filtro inválido, ou com nome desconhecido, devolve 422 com o campo e a mensa
 `/trechos/variacao` compara os últimos `meses` com dados com os mesmos meses do ano anterior, exige 20 acidentes somados nos dois períodos e ordena pela diferença em número de acidentes. Não aceita `data_inicio` e `data_fim`, porque o período vem de `meses`. Trechos sem mudança contam em `comparados`, mas não aparecem nas listas.
 
 `/trechos/{br}/{km_inicial}` devolve 404 se o trecho não tem acidentes no banco. A posição no Brasil usa os mesmos filtros nos dois lados e compara com os trechos de todas as UFs, sem `br = 0`. A posição por gravidade só considera trechos com 30 acidentes ou mais. Empatados têm a mesma posição.
+
+`/acidentes/mapa` e `/acidentes/exportar` sem datas trazem todo o período do banco, inclusive `br = 0`, e informam `local_suspeito` em cada acidente. O CSV usa `;`, vírgula decimal e UTF-8 com BOM, para abrir direto no Excel em português.
 
 ## Rodar a API
 

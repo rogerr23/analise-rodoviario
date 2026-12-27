@@ -1,5 +1,8 @@
 """Confere as rotas da API com o banco de teste."""
 
+import csv
+from io import StringIO
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -213,3 +216,32 @@ def test_divisoes_do_painel_somam_o_total(cliente):
 @pytest.mark.parametrize("caminho", ["/trechos/116/185", "/trechos/0/0", "/trechos/230/0"])
 def test_painel_de_trecho_que_nao_existe_no_rj(cliente, caminho):
     assert cliente.get(caminho).status_code == 404
+
+
+TOTAL_RJ = 6393 + 6428 + 6104
+
+
+def test_mapa_traz_todos_os_pontos_dentro_do_rj(cliente):
+    pontos = cliente.get("/acidentes/mapa").json()["features"]
+    assert len(pontos) == TOTAL_RJ
+    assert sum(p["properties"]["local_suspeito"] for p in pontos) == 512
+    for ponto in pontos:
+        longitude, latitude = ponto["geometry"]["coordinates"]
+        assert -45 < longitude < -40.9 and -23.5 < latitude < -20.7
+
+
+def ler_exportacao(resposta):
+    return list(csv.DictReader(StringIO(resposta.content.decode("utf-8-sig")), delimiter=";"))
+
+
+def test_exportacao_traz_so_o_rj_com_os_totais_certos(cliente):
+    linhas = ler_exportacao(cliente.get("/acidentes/exportar"))
+    assert len(linhas) == TOTAL_RJ
+    assert {linha["uf"] for linha in linhas} == {"RJ"}
+    assert sum(int(linha["mortos"]) for linha in linhas) == 333 + 330 + 332
+
+
+def test_mapa_e_exportacao_aplicam_os_filtros(cliente):
+    params = JAN_A_NOV | {"moto": True}
+    assert len(cliente.get("/acidentes/mapa", params=params).json()["features"]) == 3320
+    assert len(ler_exportacao(cliente.get("/acidentes/exportar", params=params))) == 3320

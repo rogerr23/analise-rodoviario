@@ -35,8 +35,8 @@
 
 ### Fase 2: API
 - [x] Base do FastAPI, com conexão ao banco e filtros comuns em um lugar só.
-- [ ] Rotas de [arquitetura.md](arquitetura.md), com filtros. Todas leem de `acidentes_rj`, menos a comparação com o Brasil.
-- [ ] Testes só do essencial: rankings e resumo contra [dados.md](dados.md), filtros de moto e de locais suspeitos, e nenhum dado de outro estado.
+- [x] Rotas de [arquitetura.md](arquitetura.md), com filtros. Todas leem de `acidentes_rj`, menos a comparação com o Brasil.
+- [x] Testes só do essencial: rankings e resumo contra [dados.md](dados.md), filtros de moto e de locais suspeitos, e nenhum dado de outro estado.
 - [x] Erro claro para filtro inválido.
 
 **Pronto quando:** os testes passam e as rotas podem ser usadas pela documentação do FastAPI.
