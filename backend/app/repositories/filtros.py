@@ -2,10 +2,10 @@ from datetime import date
 
 from sqlalchemy import Connection, text
 
-from app.models.filtros import Filtros
+from app.models.filtros import FiltrosSemData
 
 
-def montar_where(filtros: Filtros, inicio: date, fim: date) -> tuple[str, dict]:
+def montar_where(filtros: FiltrosSemData, inicio: date, fim: date) -> tuple[str, dict]:
     """Único lugar que transforma os filtros comuns em SQL.
 
     Os valores vão sempre como parâmetros, nunca dentro do texto da consulta.

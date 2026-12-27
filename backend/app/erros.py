@@ -37,8 +37,8 @@ def traduzir(erro: dict) -> str:
     """Troca a mensagem em inglês do Pydantic por uma em português, conforme o tipo do erro."""
     tipo = erro["type"]
     if tipo == "extra_forbidden":
-        return "Este filtro não existe."
-    if tipo == "literal_error":
+        return "Este filtro não existe nesta rota."
+    if tipo in ("literal_error", "enum"):
         return f"Use um destes valores: {erro['ctx']['expected'].replace(' or ', ' ou ')}."
     if tipo == "greater_than_equal":
         return f"Use um número a partir de {erro['ctx']['ge']}."

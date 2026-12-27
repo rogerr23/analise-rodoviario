@@ -94,6 +94,28 @@ Calculados a partir dos dois arquivos. Usar como testes da carga e da API. Se a 
 | 040 | 50 a 60 | 80 | 8 | 31,2% |
 | 101 | 410 a 420 | 90 | 4 | 31,1% |
 
+### RJ, variação por trecho
+Calculado em 26/12/2026 direto dos CSVs. Período até novembro de 2026 contra os mesmos meses do ano anterior, sem `br = 0` e com pelo menos 20 acidentes somados.
+
+| Meses | Trechos com acidentes | Comparados | Altas | Quedas |
+|---|---|---|---|---|
+| 1 | 144 | 14 | 4 | 9 |
+| 3 | 159 | 54 | 30 | 20 |
+| 6 | 167 | 89 | 49 | 38 |
+| 9 | 169 | 101 | 53 | 43 |
+| 12 | 169 | 119 | 69 | 47 |
+
+Maiores mudanças em 6 meses (junho a novembro):
+
+| BR | Km | 2025 | 2026 | Diferença |
+|---|---|---|---|---|
+| 116 | 180 a 190 | 148 | 192 | +44 |
+| 116 | 170 a 180 | 140 | 178 | +38 |
+| 101 | 290 a 300 | 64 | 92 | +28 |
+| 040 | 100 a 110 | 105 | 82 | -23 |
+| 116 | 110 a 120 | 35 | 19 | -16 |
+| 116 | 280 a 290 | 39 | 23 | -16 |
+
 ### Outros achados do RJ
 - `fase_dia = "Plena Noite"`: 34% dos acidentes e 54% das mortes.
 - `tipo_acidente = "Atropelamento de Pedestre"`: 5% dos acidentes e 27% das mortes.

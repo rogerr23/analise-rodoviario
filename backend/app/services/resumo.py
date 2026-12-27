@@ -4,7 +4,8 @@ from app.models.filtros import Filtros
 from app.models.resumo import Comparacao, Resumo, Totais, Variacao
 from app.repositories.resumo import somar_totais
 from app.services.filtros import (
-    Periodo, conferir_valores, limitar_periodo, periodo_dos_dados, ultimo_mes, voltar_anos,
+    Periodo, conferir_valores, limitar_periodo, periodo_dos_dados, ultimos_meses,
+    voltar_anos,
 )
 
 
@@ -31,7 +32,7 @@ def montar_resumo(conexao: Connection, filtros: Filtros) -> Resumo:
     conferir_valores(conexao, filtros)
     dados = periodo_dos_dados(conexao)
     if filtros.data_inicio is None and filtros.data_fim is None:
-        periodo = ultimo_mes(dados)
+        periodo = ultimos_meses(dados, 1)
     else:
         periodo = limitar_periodo(filtros, dados)
 

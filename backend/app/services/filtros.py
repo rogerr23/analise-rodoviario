@@ -7,7 +7,7 @@ from typing import NamedTuple
 from sqlalchemy import Connection
 
 from app.erros import BancoSemDados, FiltroInvalido
-from app.models.filtros import Filtros
+from app.models.filtros import Filtros, FiltrosSemData
 from app.repositories import filtros as repositorio
 
 
@@ -23,7 +23,7 @@ def periodo_dos_dados(conexao: Connection) -> Periodo:
     return Periodo(inicio, fim)
 
 
-def conferir_valores(conexao: Connection, filtros: Filtros) -> None:
+def conferir_valores(conexao: Connection, filtros: FiltrosSemData) -> None:
     """Sem isto, uma BR ou um tipo errado devolveria zero acidentes, e não um erro."""
     if filtros.br is not None:
         rodovias = repositorio.listar_rodovias(conexao)
@@ -53,8 +53,10 @@ def limitar_periodo(filtros: Filtros, dados: Periodo) -> Periodo:
     )
 
 
-def ultimo_mes(dados: Periodo) -> Periodo:
-    return Periodo(dados.fim.replace(day=1), dados.fim)
+def ultimos_meses(dados: Periodo, meses: int) -> Periodo:
+    """Meses corridos até o último com dados, contando com ele."""
+    ano, mes = divmod(dados.fim.year * 12 + dados.fim.month - meses, 12)
+    return Periodo(date(ano, mes + 1, 1), dados.fim)
 
 
 def voltar_anos(periodo: Periodo, anos: int) -> Periodo:

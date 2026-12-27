@@ -147,3 +147,38 @@ def test_minimo_nao_vale_no_ranking_por_acidentes(cliente):
     resposta = cliente.get("/trechos", params={"minimo": 50})
     assert resposta.status_code == 422
     assert resposta.json()["campos"][0]["campo"] == "minimo"
+
+
+@pytest.mark.parametrize("meses, comparados, fora, altas, quedas", [
+    (1, 14, 130, 4, 9),
+    (3, 54, 105, 30, 20),
+    (6, 89, 78, 49, 38),
+    (9, 101, 68, 53, 43),
+    (12, 119, 50, 69, 47),
+])
+def test_variacao_em_cada_periodo(cliente, meses, comparados, fora, altas, quedas):
+    v = cliente.get("/trechos/variacao", params={"meses": meses}).json()
+    assert (v["comparados"], v["fora_do_minimo"]) == (comparados, fora)
+    assert (len(v["altas"]), len(v["quedas"])) == (altas, quedas)
+
+
+def test_variacao_abre_em_6_meses_com_as_maiores_mudancas(cliente):
+    v = cliente.get("/trechos/variacao").json()
+    assert (v["data_inicio"], v["data_fim"]) == ("2026-06-01", "2026-11-30")
+    assert (v["data_inicio_anterior"], v["data_fim_anterior"]) == ("2025-06-01", "2025-11-30")
+
+    def tres(lista):
+        return [(t["br"], t["km_inicial"], t["acidentes_antes"], t["acidentes"]) for t in lista[:3]]
+
+    assert tres(v["altas"]) == [(116, 180, 148, 192), (116, 170, 140, 178), (101, 290, 64, 92)]
+    assert tres(v["quedas"]) == [(40, 100, 105, 82), (116, 110, 35, 19), (116, 280, 39, 23)]
+
+
+@pytest.mark.parametrize("params, campo", [
+    ({"meses": 2}, "meses"),
+    ({"data_inicio": "2026-01-01"}, "data_inicio"),
+])
+def test_variacao_recusa_outro_periodo(cliente, params, campo):
+    resposta = cliente.get("/trechos/variacao", params=params)
+    assert resposta.status_code == 422
+    assert [c["campo"] for c in resposta.json()["campos"]] == [campo]
