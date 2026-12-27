@@ -52,3 +52,6 @@ export function formatarDiferenca(numero: number): string {
 export function formatarTrecho(br: number, kmInicial: number, kmFinal: number): string {
   return `BR-${String(br).padStart(3, "0")}, km ${kmInicial} a ${kmFinal}`;
 }
+
+/** Com números pequenos, a porcentagem exagera: de 2 para 3 mortes seria +50%. */
+export const MINIMO_PARA_PORCENTAGEM = 30;

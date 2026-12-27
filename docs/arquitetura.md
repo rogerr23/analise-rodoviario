@@ -27,7 +27,7 @@ analise-rodoviario-rj/
 │   ├── alembic/
 │   └── tests/
 └── frontend/src/
-    ├── features/        # mapa, ranking, painel
+    ├── features/        # um bloco da tela por pasta: situação, mapa, ranking, trecho
     ├── componentes/     # partes comuns: cabeçalho, bloco e estados
     ├── tema/            # claro e escuro
     └── api/             # único lugar que chama a API

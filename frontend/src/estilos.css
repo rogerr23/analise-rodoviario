@@ -11,6 +11,9 @@
   --alta: #b3261e;
   --queda: #1c6b4a;
   --serie: #a86400;
+  --grave: #b0301c;
+  --outros: #8a94a0;
+  --mapa-trecho: #2b6cb0;
   --mapa-borda: #ffffff;
   --mapa-neutro: #66717d;
   --mapa-neutro-texto: #ffffff;
@@ -35,6 +38,9 @@
   --alta: #ffc4ba;
   --queda: #b5ecd0;
   --serie: #ffbf3c;
+  --grave: #ff8a73;
+  --outros: #aeb8c4;
+  --mapa-trecho: #7cc4ff;
   --mapa-borda: #ffffff;
   --mapa-neutro: #c3cbd5;
   --mapa-alta: #d8432b;
@@ -159,6 +165,8 @@ main {
 }
 
 .area-situacao {
+  /* Espaço para a barra de filtros, que fica presa no topo. */
+  scroll-margin-top: 70px;
   grid-area: situacao;
   overflow-y: auto;
 }
@@ -405,6 +413,117 @@ main {
   background: var(--painel);
 }
 
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--suave);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-color: var(--destaque);
+  text-decoration-thickness: 2px;
+}
+
+.tabela-ranking tr[aria-current] {
+  background: var(--fundo);
+}
+
+.voltar {
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+
+.fatos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: 0.875rem;
+}
+
+.fatos dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.chave {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+
+.chave i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.chave .chave-outros {
+  margin-left: 10px;
+}
+
+.chave-graves {
+  background: var(--grave);
+}
+
+.chave-outros {
+  background: var(--outros);
+}
+
+.barras {
+  margin: 4px 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.barras li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: end;
+  padding: 4px 0;
+}
+
+.barras .suave {
+  font-size: inherit;
+}
+
+.barra {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  height: 8px;
+}
+
+.barra i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.sobre {
+  margin-top: 16px;
+  padding: 16px;
+  font-size: 0.875rem;
+}
+
+.sobre ul {
+  max-width: 75ch;
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.sobre a {
+  color: inherit;
+}
+
 .graficos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
@@ -606,6 +725,10 @@ summary {
 
 .marca-neutro {
   background: var(--mapa-neutro);
+}
+
+.marca-trecho {
+  background: var(--mapa-trecho);
 }
 
 .marca-anel {

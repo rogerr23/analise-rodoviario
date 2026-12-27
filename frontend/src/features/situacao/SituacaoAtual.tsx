@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useResumoDoUltimoMes } from "../../api/resumo";
+import type { IdTrecho } from "../../api/trecho";
 import { MESES, type Meses, useVariacao } from "../../api/variacao";
 import { Bloco } from "../../componentes/Bloco";
 import { Carregando, Erro } from "../../componentes/Estados";
@@ -9,8 +10,10 @@ import { formatarPeriodo } from "../../formatos";
 import { ResumoDoMes } from "./ResumoDoMes";
 import { TrechosQueMudaram } from "./TrechosQueMudaram";
 
+type SituacaoProps = { filtros: Filtros; aoAbrir: (trecho: IdTrecho) => void };
+
 /** Sempre o período mais recente: o filtro de datas da tela não muda este bloco (D15). */
-export function SituacaoAtual({ filtros }: { filtros: Filtros }) {
+export function SituacaoAtual({ filtros, aoAbrir }: SituacaoProps) {
   const resumo = useResumoDoUltimoMes(filtros);
   const { data } = resumo;
 
@@ -33,23 +36,23 @@ export function SituacaoAtual({ filtros }: { filtros: Filtros }) {
           <ResumoDoMes resumo={data} soGraves={filtros.soGraves} />
         </div>
       )}
-      <TrechosDoMes filtros={filtros} />
-      <Tendencia filtros={filtros} />
+      <TrechosDoMes filtros={filtros} aoAbrir={aoAbrir} />
+      <Tendencia filtros={filtros} aoAbrir={aoAbrir} />
     </Bloco>
   );
 }
 
-function TrechosDoMes({ filtros }: { filtros: Filtros }) {
+function TrechosDoMes({ filtros, aoAbrir }: SituacaoProps) {
   return (
     <section className="secao">
       <h3>Trechos que mais mudaram no mês</h3>
       <p className="aviso">Em um mês só, parte da mudança é acaso. Compare com a tendência abaixo.</p>
-      <ConteudoVariacao filtros={filtros} meses={1} />
+      <ConteudoVariacao filtros={filtros} aoAbrir={aoAbrir} meses={1} />
     </section>
   );
 }
 
-function Tendencia({ filtros }: { filtros: Filtros }) {
+function Tendencia({ filtros, aoAbrir }: SituacaoProps) {
   const [meses, setMeses] = useState<Meses>(6);
   return (
     <section className="secao">
@@ -69,12 +72,12 @@ function Tendencia({ filtros }: { filtros: Filtros }) {
       {meses <= 3 && (
         <p className="aviso">Em períodos curtos, poucos trechos podem ser comparados.</p>
       )}
-      <ConteudoVariacao filtros={filtros} meses={meses} />
+      <ConteudoVariacao filtros={filtros} aoAbrir={aoAbrir} meses={meses} />
     </section>
   );
 }
 
-function ConteudoVariacao({ filtros, meses }: { filtros: Filtros; meses: Meses }) {
+function ConteudoVariacao({ filtros, meses, aoAbrir }: SituacaoProps & { meses: Meses }) {
   const variacao = useVariacao(filtros, meses);
   if (variacao.isPending) return <Carregando />;
   if (variacao.isError) {
@@ -93,7 +96,7 @@ function ConteudoVariacao({ filtros, meses }: { filtros: Filtros; meses: Meses }
         {formatarPeriodo(v.data_inicio_anterior, v.data_fim_anterior)} →{" "}
         {formatarPeriodo(v.data_inicio, v.data_fim)}
       </p>
-      <TrechosQueMudaram variacao={v} />
+      <TrechosQueMudaram variacao={v} aoAbrir={aoAbrir} />
     </div>
   );
 }

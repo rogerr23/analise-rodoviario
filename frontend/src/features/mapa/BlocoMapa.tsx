@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 
 import { useMapa } from "../../api/mapa";
+import type { IdTrecho } from "../../api/trecho";
 import { Bloco } from "../../componentes/Bloco";
 import { Carregando, Erro, Vazio } from "../../componentes/Estados";
 import type { Filtros } from "../../filtros";
@@ -17,9 +18,14 @@ const MODOS: { modo: Modo; nome: string }[] = [
   { modo: "calor", nome: "Mancha de calor" },
 ];
 
-type BlocoMapaProps = { tema: Tema; filtros: Filtros; periodo: string };
+type BlocoMapaProps = {
+  tema: Tema;
+  filtros: Filtros;
+  periodo: string;
+  trecho: IdTrecho | null;
+};
 
-export function BlocoMapa({ tema, filtros, periodo }: BlocoMapaProps) {
+export function BlocoMapa({ tema, filtros, periodo, trecho }: BlocoMapaProps) {
   const [modo, setModo] = useState<Modo>("pontos");
   const acidentes = useMapa(filtros);
   const total = acidentes.data?.features.length ?? 0;
@@ -54,14 +60,14 @@ export function BlocoMapa({ tema, filtros, periodo }: BlocoMapaProps) {
           </div>
           <div className={`mapa-area ${acidentes.isPlaceholderData ? "atualizando" : ""}`}>
             <Suspense fallback={<Carregando texto="Carregando o mapa…" />}>
-              <Mapa dados={acidentes.data} modo={modo} tema={tema} />
+              <Mapa dados={acidentes.data} modo={modo} tema={tema} trecho={trecho} />
             </Suspense>
             {total === 0 && (
               <div className="mapa-vazio" role="status">
                 <Vazio texto="Nenhum acidente com estes filtros." />
               </div>
             )}
-            <Legenda modo={modo} soGraves={filtros.soGraves} />
+            <Legenda modo={modo} soGraves={filtros.soGraves} comTrecho={trecho !== null} />
           </div>
         </>
       )}

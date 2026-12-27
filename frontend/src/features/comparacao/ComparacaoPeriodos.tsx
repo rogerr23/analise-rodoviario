@@ -7,7 +7,7 @@ import { Mudanca } from "../../componentes/Mudanca";
 import { type Filtros, listarMeses } from "../../filtros";
 import {
   formatarDiferenca, formatarMeses, formatarNumero, formatarPercentual,
-  formatarPeriodo,
+  formatarPeriodo, MINIMO_PARA_PORCENTAGEM,
 } from "../../formatos";
 
 const LINHAS: { campo: keyof Totais; nome: string }[] = [
@@ -16,9 +16,6 @@ const LINHAS: { campo: keyof Totais; nome: string }[] = [
   { campo: "mortos", nome: "Mortos" },
   { campo: "feridos_graves", nome: "Feridos graves" },
 ];
-
-/** Com números pequenos, a porcentagem exagera: de 2 para 3 mortes seria +50%. */
-const MINIMO_PARA_PORCENTAGEM = 30;
 
 export function ComparacaoPeriodos({ filtros }: { filtros: Filtros }) {
   const { periodo } = filtros;

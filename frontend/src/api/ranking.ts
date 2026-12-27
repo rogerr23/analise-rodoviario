@@ -19,10 +19,6 @@ export type Ranking = {
   trechos: Trecho[];
 };
 
-export function chaveDoTrecho({ br, km_inicial }: Pick<Trecho, "br" | "km_inicial">): string {
-  return `${br}-${km_inicial}`;
-}
-
 export function useRankingPorAcidentes(filtros: Filtros) {
   return useRanking(filtros, "acidentes");
 }

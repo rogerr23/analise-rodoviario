@@ -1,11 +1,15 @@
-import type { ExpressionSpecification, GeoJSONSource, Map } from "maplibre-gl";
+import type {
+  ExpressionSpecification, FilterSpecification, GeoJSONSource, Map,
+} from "maplibre-gl";
 
 import type { PontosDoMapa } from "../../api/mapa";
+import type { IdTrecho } from "../../api/trecho";
 import contorno from "./contorno-rj.json";
 import { FAIXAS_GRAVES, MINIMO_PERCENTUAL, type Modo } from "./regras";
 
 export const CAMADA_GRUPOS = "grupos";
 export const CAMADA_PONTOS = "pontos";
+const CAMADA_TRECHO = "trecho";
 
 const CAMADAS_POR_MODO: Record<Modo, string[]> = {
   pontos: [CAMADA_GRUPOS, "grupos-total", CAMADA_PONTOS],
@@ -19,6 +23,7 @@ export function lerCores() {
   return {
     fundo: cor("--fundo"),
     texto: cor("--texto"),
+    destaqueTrecho: cor("--mapa-trecho"),
     borda: cor("--mapa-borda"),
     neutro: cor("--mapa-neutro"),
     neutroTexto: cor("--mapa-neutro-texto"),
@@ -109,6 +114,18 @@ export function adicionarCamadas(mapa: Map, dados: PontosDoMapa, cores: Cores, c
     },
   });
 
+  // Os acidentes do trecho aberto, lado a lado, desenham uma faixa sobre a rodovia.
+  mapa.addLayer({
+    id: CAMADA_TRECHO,
+    type: "circle",
+    source: "acidentes-soltos",
+    layout: { visibility: "none" },
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 5, 12, 12],
+      "circle-color": cores.destaqueTrecho,
+    },
+  });
+
   const percentual: ExpressionSpecification = [
     "*", 100, ["/", ["get", "graves"], ["get", "point_count"]],
   ];
@@ -173,6 +190,39 @@ export function adicionarCamadas(mapa: Map, dados: PontosDoMapa, cores: Cores, c
     },
     CAMADA_PONTOS,
   );
+}
+
+function pertenceAoTrecho({ br, km_inicial }: IdTrecho): FilterSpecification {
+  return [
+    "all",
+    ["==", ["get", "br"], br],
+    [">=", ["get", "km"], km_inicial],
+    ["<", ["get", "km"], km_inicial + 10],
+    ["!", ["get", "local_suspeito"]],
+  ];
+}
+
+export function destacarTrecho(mapa: Map, trecho: IdTrecho | null) {
+  mapa.setLayoutProperty(CAMADA_TRECHO, "visibility", trecho ? "visible" : "none");
+  if (trecho) mapa.setFilter(CAMADA_TRECHO, pertenceAoTrecho(trecho));
+}
+
+/** Sem os locais suspeitos: um só ponto fora do lugar afastaria o mapa até o outro lado do estado. */
+export function limitesDoTrecho(
+  dados: PontosDoMapa,
+  { br, km_inicial }: IdTrecho,
+): [[number, number], [number, number]] | null {
+  const pontos = dados.features
+    .filter(({ properties: p }) =>
+      p.br === br && p.km >= km_inicial && p.km < km_inicial + 10 && !p.local_suspeito)
+    .map((f) => f.geometry.coordinates);
+  if (pontos.length === 0) return null;
+  const longitudes = pontos.map(([longitude]) => longitude);
+  const latitudes = pontos.map(([, latitude]) => latitude);
+  return [
+    [Math.min(...longitudes), Math.min(...latitudes)],
+    [Math.max(...longitudes), Math.max(...latitudes)],
+  ];
 }
 
 export function mostrarModo(mapa: Map, modo: Modo) {

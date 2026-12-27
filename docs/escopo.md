@@ -47,9 +47,11 @@
 - [x] Evolução mensal.
 - [x] Mapa com pontos agrupados e mancha de calor.
 - [x] Ranking com os dois modos.
-- [ ] Painel do trecho: clicar em um trecho move o mapa e abre o painel.
+- [x] Painel do trecho: clicar em um trecho move o mapa e abre o painel.
 - [x] Filtros, comparação de períodos e exportação em CSV.
-- [ ] Estados de carregando, vazio e erro.
+- [x] Estados de carregando, vazio e erro.
+- [x] Limitações dos dados visíveis na tela.
+- [ ] Teste de um minuto com alguém que nunca viu o projeto.
 
 **Pronto quando:** um analista que nunca viu o projeto responde, em até um minuto, se o último mês piorou e qual trecho mais contribuiu.
 

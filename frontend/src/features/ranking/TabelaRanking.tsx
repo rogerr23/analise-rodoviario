@@ -1,14 +1,21 @@
-import { chaveDoTrecho, type Ordem, type Trecho } from "../../api/ranking";
-import { formatarNumero, formatarPercentual, formatarTrecho } from "../../formatos";
+import type { Ordem, Trecho } from "../../api/ranking";
+import { chaveDoTrecho, type IdTrecho } from "../../api/trecho";
+import { BotaoTrecho } from "../../componentes/BotaoTrecho";
+import { formatarNumero, formatarPercentual } from "../../formatos";
 
 type TabelaRankingProps = {
   trechos: Trecho[];
   ordem: Ordem;
   /** Posição de cada trecho na outra ordem; nulo quando ela não se aplica. */
   posicoesNoOutro: Map<string, number> | null;
+  trechoAberto: IdTrecho | null;
+  aoAbrir: (trecho: IdTrecho) => void;
 };
 
-export function TabelaRanking({ trechos, ordem, posicoesNoOutro }: TabelaRankingProps) {
+export function TabelaRanking({
+  trechos, ordem, posicoesNoOutro, trechoAberto, aoAbrir,
+}: TabelaRankingProps) {
+  const aberta = trechoAberto && chaveDoTrecho(trechoAberto);
   return (
     <div className="rolagem">
       <table className="tabela tabela-ranking">
@@ -32,9 +39,11 @@ export function TabelaRanking({ trechos, ordem, posicoesNoOutro }: TabelaRanking
             const chave = chaveDoTrecho(t);
             const outra = posicoesNoOutro?.get(chave);
             return (
-              <tr key={chave}>
+              <tr key={chave} aria-current={chave === aberta || undefined}>
                 <td>{i + 1}º</td>
-                <th scope="row">{formatarTrecho(t.br, t.km_inicial, t.km_final)}</th>
+                <th scope="row">
+                  <BotaoTrecho trecho={t} aoAbrir={aoAbrir} />
+                </th>
                 <td className={ordem === "acidentes" ? "forte" : undefined}>
                   {formatarNumero(t.acidentes)}
                 </td>

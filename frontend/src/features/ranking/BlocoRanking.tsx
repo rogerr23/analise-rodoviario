@@ -1,9 +1,10 @@
 import { useId, useState } from "react";
 
 import {
-  chaveDoTrecho, type Ordem, type Ranking, type Trecho, useRankingPorAcidentes,
+  type Ordem, type Ranking, type Trecho, useRankingPorAcidentes,
   useRankingPorGravidade,
 } from "../../api/ranking";
+import { chaveDoTrecho, type IdTrecho } from "../../api/trecho";
 import { Bloco } from "../../componentes/Bloco";
 import { Carregando, Erro, Vazio } from "../../componentes/Estados";
 import type { Filtros } from "../../filtros";
@@ -13,9 +14,16 @@ import { TabelaRanking } from "./TabelaRanking";
 const MINIMO_PADRAO = 30;
 const RESUMIDO = 10;
 
-type BlocoRankingProps = { filtros: Filtros; periodo: string };
+type BlocoRankingProps = {
+  filtros: Filtros;
+  periodo: string;
+  trechoAberto: IdTrecho | null;
+  aoAbrir: (trecho: IdTrecho) => void;
+};
 
-export function BlocoRanking({ filtros, periodo }: BlocoRankingProps) {
+export function BlocoRanking({
+  filtros, periodo, trechoAberto, aoAbrir,
+}: BlocoRankingProps) {
   const [escolhida, setEscolhida] = useState<Ordem>("acidentes");
   const [minimo, setMinimo] = useState(MINIMO_PADRAO);
   const [todos, setTodos] = useState(false);
@@ -68,6 +76,8 @@ export function BlocoRanking({ filtros, periodo }: BlocoRankingProps) {
           <TabelaRanking
             trechos={todos ? trechos : trechos.slice(0, RESUMIDO)}
             ordem={ordem}
+            trechoAberto={trechoAberto}
+            aoAbrir={aoAbrir}
             posicoesNoOutro={
               filtros.soGraves || !outro.data ? null : montarPosicoes(outro.data.trechos)
             }

@@ -1,10 +1,14 @@
+import type { IdTrecho } from "../../api/trecho";
 import type { TrechoVariacao, Variacao } from "../../api/variacao";
+import { BotaoTrecho } from "../../componentes/BotaoTrecho";
 import { Mudanca } from "../../componentes/Mudanca";
-import { formatarDiferenca, formatarTrecho } from "../../formatos";
+import { formatarDiferenca } from "../../formatos";
 
 const QUANTOS = 3;
 
-export function TrechosQueMudaram({ variacao }: { variacao: Variacao }) {
+type TrechosQueMudaramProps = { variacao: Variacao; aoAbrir: (trecho: IdTrecho) => void };
+
+export function TrechosQueMudaram({ variacao, aoAbrir }: TrechosQueMudaramProps) {
   const total = variacao.comparados + variacao.fora_do_minimo;
   if (variacao.comparados === 0) {
     return (
@@ -16,8 +20,18 @@ export function TrechosQueMudaram({ variacao }: { variacao: Variacao }) {
   }
   return (
     <>
-      <Lista titulo="Maiores altas" trechos={variacao.altas} vazio="Nenhum trecho teve alta." />
-      <Lista titulo="Maiores quedas" trechos={variacao.quedas} vazio="Nenhum trecho teve queda." />
+      <Lista
+        titulo="Maiores altas"
+        trechos={variacao.altas}
+        vazio="Nenhum trecho teve alta."
+        aoAbrir={aoAbrir}
+      />
+      <Lista
+        titulo="Maiores quedas"
+        trechos={variacao.quedas}
+        vazio="Nenhum trecho teve queda."
+        aoAbrir={aoAbrir}
+      />
       <p className="suave">
         {variacao.comparados} de {total} trechos comparados: só os que somam {variacao.minimo}{" "}
         acidentes ou mais nos dois períodos.
@@ -26,9 +40,14 @@ export function TrechosQueMudaram({ variacao }: { variacao: Variacao }) {
   );
 }
 
-type ListaProps = { titulo: string; trechos: TrechoVariacao[]; vazio: string };
+type ListaProps = {
+  titulo: string;
+  trechos: TrechoVariacao[];
+  vazio: string;
+  aoAbrir: (trecho: IdTrecho) => void;
+};
 
-function Lista({ titulo, trechos, vazio }: ListaProps) {
+function Lista({ titulo, trechos, vazio, aoAbrir }: ListaProps) {
   return (
     <>
       <h4>{titulo}</h4>
@@ -36,7 +55,7 @@ function Lista({ titulo, trechos, vazio }: ListaProps) {
       <ol className="lista-trechos">
         {trechos.slice(0, QUANTOS).map((t) => (
           <li key={`${t.br}-${t.km_inicial}`}>
-            <span>{formatarTrecho(t.br, t.km_inicial, t.km_final)}</span>
+            <BotaoTrecho trecho={t} aoAbrir={aoAbrir} />
             <span className="suave">
               {t.acidentes_antes} → {t.acidentes}
             </span>

@@ -2,9 +2,15 @@ import { FAIXAS_GRAVES, MINIMO_PERCENTUAL, type Modo } from "./regras";
 
 const [F1, F2] = FAIXAS_GRAVES;
 
-type LegendaProps = { modo: Modo; soGraves: boolean };
+type LegendaProps = { modo: Modo; soGraves: boolean; comTrecho: boolean };
 
-export function Legenda({ modo, soGraves }: LegendaProps) {
+const trechoAberto = (
+  <ul>
+    <Item classe="trecho">Trecho aberto</Item>
+  </ul>
+);
+
+export function Legenda({ modo, soGraves, comTrecho }: LegendaProps) {
   if (modo === "calor") {
     return (
       <div className="legenda">
@@ -15,6 +21,7 @@ export function Legenda({ modo, soGraves }: LegendaProps) {
           <span>Mais</span>
         </div>
         <p className="suave">Mostra quantidade, não gravidade.</p>
+        {comTrecho && trechoAberto}
       </div>
     );
   }
@@ -38,6 +45,7 @@ export function Legenda({ modo, soGraves }: LegendaProps) {
         <Item classe="neutro">Não grave</Item>
         <Item classe="anel">Local suspeito</Item>
       </ul>
+      {comTrecho && trechoAberto}
     </div>
   );
 }

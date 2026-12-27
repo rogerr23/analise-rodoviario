@@ -7,11 +7,12 @@ import enderecoWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
 
 import type { DadosDoPonto, PontosDoMapa } from "../../api/mapa";
+import { chaveDoTrecho, type IdTrecho } from "../../api/trecho";
 import type { Tema } from "../../tema/useTema";
 import { montarBalao } from "./balao";
 import {
-  adicionarCamadas, atualizarDados, CAMADA_GRUPOS, CAMADA_PONTOS, lerCores,
-  mostrarModo,
+  adicionarCamadas, atualizarDados, CAMADA_GRUPOS, CAMADA_PONTOS, destacarTrecho,
+  lerCores, limitesDoTrecho, mostrarModo,
 } from "./camadas";
 import { buscarFundo } from "./fundo";
 import type { Modo } from "./regras";
@@ -33,14 +34,15 @@ const TEXTOS = {
   "CooperativeGesturesHandler.MacHelpText": "Use ⌘ e a rolagem para aproximar",
 };
 
-type MapaProps = { dados: PontosDoMapa; modo: Modo; tema: Tema };
+type MapaProps = { dados: PontosDoMapa; modo: Modo; tema: Tema; trecho: IdTrecho | null };
 
-export default function Mapa({ dados, modo, tema }: MapaProps) {
+export default function Mapa({ dados, modo, tema, trecho }: MapaProps) {
   const caixa = useRef<HTMLDivElement>(null);
   const [mapa, setMapa] = useState<Map | null>(null);
   const [semFundo, setSemFundo] = useState(false);
   // Guarda o enquadramento para a troca de tema não devolver o analista ao estado inteiro.
   const camera = useRef<{ center: [number, number]; zoom: number } | null>(null);
+  const enquadrado = useRef<string | null>(null);
   const dadosAtuais = useRef(dados);
   dadosAtuais.current = dados;
 
@@ -98,6 +100,24 @@ export default function Mapa({ dados, modo, tema }: MapaProps) {
   useEffect(() => {
     if (mapa) mostrarModo(mapa, modo);
   }, [mapa, modo]);
+
+  useEffect(() => {
+    if (!mapa) return;
+    destacarTrecho(mapa, trecho);
+    // Só move ao abrir ou fechar um trecho; trocar tema ou filtro mantém o lugar.
+    const chave = trecho && chaveDoTrecho(trecho);
+    if (chave === enquadrado.current) return;
+    const limites = trecho ? limitesDoTrecho(dadosAtuais.current, trecho) : RJ;
+    if (!limites) return;
+    // No computador a legenda cobre o canto esquerdo, então o trecho fica à direita dela.
+    const esquerda = mapa.getContainer().clientWidth > 600 && trecho ? 250 : 24;
+    // Vale só quando o movimento termina: se o tema mudar no meio, o mapa novo refaz o caminho.
+    mapa.once("moveend", () => (enquadrado.current = chave));
+    mapa.fitBounds(limites, {
+      padding: { top: 40, right: 40, bottom: 40, left: esquerda },
+      maxZoom: 13,
+    });
+  }, [mapa, trecho]);
 
   return (
     <>

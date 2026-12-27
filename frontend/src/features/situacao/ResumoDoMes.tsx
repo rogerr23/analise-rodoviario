@@ -1,6 +1,8 @@
-import type { Resumo, Totais } from "../../api/resumo";
+import type { Comparacao, Resumo, Totais } from "../../api/resumo";
 import { Mudanca } from "../../componentes/Mudanca";
-import { formatarDiferenca, formatarMesCurto, formatarNumero } from "../../formatos";
+import {
+  formatarDiferenca, formatarMesCurto, formatarNumero, MINIMO_PARA_PORCENTAGEM,
+} from "../../formatos";
 import { resumirMes } from "./frase";
 
 const LINHAS: { campo: keyof Totais; nome: string }[] = [
@@ -24,14 +26,12 @@ export function ResumoDoMes({ resumo, soGraves }: ResumoDoMesProps) {
       </p>
       {anterior ? (
         <>
-          {anterior.variacao.acidentes !== null && (
-            <p>
-              <Mudanca valor={anterior.variacao.acidentes}>
-                <strong>{formatarDiferenca(anterior.variacao.acidentes)}%</strong> sobre{" "}
-                {formatarMesCurto(anterior.data_inicio)}
-              </Mudanca>
-            </p>
-          )}
+          <p>
+            <Mudanca valor={totais.acidentes - anterior.totais.acidentes}>
+              <strong>{descreverMudanca(anterior, totais)}</strong> sobre{" "}
+              {formatarMesCurto(anterior.data_inicio)}
+            </Mudanca>
+          </p>
           <p className="frase">{resumirMes(anterior.totais, totais, soGraves)}</p>
         </>
       ) : (
@@ -65,4 +65,11 @@ export function ResumoDoMes({ resumo, soGraves }: ResumoDoMesProps) {
       <p className="suave">Acidente grave: com pelo menos um morto ou ferido grave.</p>
     </div>
   );
+}
+
+function descreverMudanca({ totais: antes, variacao }: Comparacao, agora: Totais): string {
+  if (variacao.acidentes !== null && antes.acidentes >= MINIMO_PARA_PORCENTAGEM) {
+    return `${formatarDiferenca(variacao.acidentes)}%`;
+  }
+  return formatarDiferenca(agora.acidentes - antes.acidentes);
 }
