@@ -6,7 +6,9 @@
 - **Frontend:** React, TypeScript, Vite, TanStack Query, MapLibre e Recharts.
 - **Ambiente:** Docker Compose.
 
-O MapLibre já faz agrupamento e mancha de calor, o que basta para os cerca de 12,5 mil pontos do RJ.
+O MapLibre já faz agrupamento e mancha de calor, o que basta para os cerca de 19 mil pontos do RJ.
+
+O fundo do mapa vem do [OpenFreeMap](https://openfreemap.org/), sem chave: estilo `positron` no tema claro e `fiord` no escuro. O contorno do RJ vem da [API de malhas do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) e fica salvo no frontend.
 
 ```text
 analise-rodoviario-rj/
@@ -26,7 +28,9 @@ analise-rodoviario-rj/
 │   └── tests/
 └── frontend/src/
     ├── features/        # mapa, ranking, painel
-    └── api/
+    ├── componentes/     # partes comuns: cabeçalho, bloco e estados
+    ├── tema/            # claro e escuro
+    └── api/             # único lugar que chama a API
 ```
 
 ## Modelo inicial
@@ -73,6 +77,17 @@ Depois da carga, na pasta `backend`:
 ```
 
 As rotas podem ser testadas em <http://localhost:8000/docs>.
+
+## Rodar a tela
+
+Com a API ligada, na pasta `frontend`:
+
+```bash
+npm install
+npm run dev
+```
+
+A tela abre em <http://localhost:5173>. Ela chama `/api`, e o Vite repassa para a API na porta 8000, por isso o backend não precisa de CORS.
 
 ## Rodar a carga
 

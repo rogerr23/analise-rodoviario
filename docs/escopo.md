@@ -1,14 +1,14 @@
 # Escopo e fases
 
 ## Entra no MVP
-- **Situação atual:** último mês com dados, comparado com o mesmo mês dos anos anteriores.
+- **Situação atual:** último mês com dados, comparado com o mesmo mês dos anos anteriores. Inclui os trechos que mais mudaram nesse mês.
 - **Histórico:** evolução mensal de acidentes, mortos e feridos graves.
 - **O que mudou:** trechos com maior alta e maior queda, com número mínimo de casos para não destacar oscilação pequena. O analista escolhe o período: 1, 3, 6, 9 ou 12 meses (padrão 6).
 - Exportar em CSV o que está filtrado.
 - Mapa do RJ com pontos agrupados e mancha de calor.
 - Ranking de trechos com dois modos: mais acidentes e mais graves, este com mínimo de acidentes ajustável (padrão 30).
 - Painel do trecho: hora, dia da semana, causa, tipo de acidente, tipo de pista e clima.
-- Filtros: rodovia, período, gravidade, noite, atropelamento de pedestre, moto e ocultar locais suspeitos.
+- Filtros: rodovia, período, gravidade, noite, atropelamento de pedestre, moto e ocultar locais suspeitos. O período não altera a situação atual; os outros valem para tudo.
 - Comparação entre dois períodos com os mesmos meses.
 - Posição do trecho em relação ao Brasil (depende de D1).
 
@@ -42,6 +42,7 @@
 **Pronto quando:** os testes passam e as rotas podem ser usadas pela documentação do FastAPI.
 
 ### Fase 3: tela
+- [x] Base do frontend: ligação com a API, dois temas e estrutura da tela.
 - [ ] Situação atual, evolução mensal e trechos que mais mudaram.
 - [ ] Mapa com pontos agrupados e mancha de calor.
 - [ ] Ranking com os dois modos; clicar em um trecho move o mapa e abre o painel.

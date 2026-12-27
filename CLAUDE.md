@@ -10,7 +10,7 @@ Dashboard de acidentes nas rodovias federais do RJ, com dados abertos da PRF, pa
 
 ## Documentos
 
-- [docs/decisoes.md](docs/decisoes.md): decisões tomadas e pendentes (D0 a D12).
+- [docs/decisoes.md](docs/decisoes.md): decisões tomadas e pendentes (D0 a D15).
 - [docs/escopo.md](docs/escopo.md): o que entra, fases e limitações.
 - [docs/dados.md](docs/dados.md): arquivos da PRF, regras e números de referência.
 - [docs/arquitetura.md](docs/arquitetura.md): stack, pastas, banco e API.
