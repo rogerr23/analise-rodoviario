@@ -1,12 +1,13 @@
 import { useState } from "react";
 
 import { type FiltrosDisponiveis, useFiltrosDisponiveis } from "./api/filtros";
-import { Bloco } from "./componentes/Bloco";
 import { Cabecalho } from "./componentes/Cabecalho";
-import { Carregando, Erro, Vazio } from "./componentes/Estados";
+import { Carregando, Erro } from "./componentes/Estados";
 import { ComparacaoPeriodos } from "./features/comparacao/ComparacaoPeriodos";
+import { Evolucao } from "./features/evolucao/Evolucao";
 import { BarraFiltros } from "./features/filtros/BarraFiltros";
 import { BlocoMapa } from "./features/mapa/BlocoMapa";
+import { BlocoRanking } from "./features/ranking/BlocoRanking";
 import { SituacaoAtual } from "./features/situacao/SituacaoAtual";
 import { type Filtros, SEM_FILTROS } from "./filtros";
 import { formatarMeses } from "./formatos";
@@ -58,12 +59,8 @@ function Painel({ tema, disponiveis }: { tema: Tema; disponiveis: FiltrosDisponi
         <SituacaoAtual filtros={filtros} />
         <BlocoMapa tema={tema} filtros={filtros} periodo={periodo} />
         <ComparacaoPeriodos filtros={filtros} />
-        <Bloco titulo="Evolução mensal" className="area-evolucao">
-          <Vazio texto="Em construção: parte 5." />
-        </Bloco>
-        <Bloco titulo="Ranking de trechos" className="area-ranking">
-          <Vazio texto="Em construção: parte 5." />
-        </Bloco>
+        <Evolucao filtros={filtros} periodo={periodo} />
+        <BlocoRanking filtros={filtros} periodo={periodo} />
       </div>
     </>
   );

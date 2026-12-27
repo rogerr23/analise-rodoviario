@@ -44,9 +44,10 @@
 ### Fase 3: tela
 - [x] Base do frontend: ligação com a API, dois temas e estrutura da tela.
 - [x] Situação atual e trechos que mais mudaram, no mês e na tendência.
-- [ ] Evolução mensal.
+- [x] Evolução mensal.
 - [x] Mapa com pontos agrupados e mancha de calor.
-- [ ] Ranking com os dois modos; clicar em um trecho move o mapa e abre o painel.
+- [x] Ranking com os dois modos.
+- [ ] Painel do trecho: clicar em um trecho move o mapa e abre o painel.
 - [x] Filtros, comparação de períodos e exportação em CSV.
 - [ ] Estados de carregando, vazio e erro.
 

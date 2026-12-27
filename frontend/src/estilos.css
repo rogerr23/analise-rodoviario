@@ -10,6 +10,7 @@
   --erro: #b3261e;
   --alta: #b3261e;
   --queda: #1c6b4a;
+  --serie: #a86400;
   --mapa-borda: #ffffff;
   --mapa-neutro: #66717d;
   --mapa-neutro-texto: #ffffff;
@@ -33,6 +34,7 @@
   --erro: #ffc4ba;
   --alta: #ffc4ba;
   --queda: #b5ecd0;
+  --serie: #ffbf3c;
   --mapa-borda: #ffffff;
   --mapa-neutro: #c3cbd5;
   --mapa-alta: #d8432b;
@@ -251,6 +253,11 @@ main {
   text-align: right;
 }
 
+.tabela thead th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
 .tabela thead th {
   border-top: 0;
   color: var(--suave);
@@ -263,8 +270,10 @@ main {
   text-align: left;
 }
 
-/* O mês atual é a primeira coluna de números. */
-.tabela td:nth-child(2) {
+/* Na tabela do mês e na comparação, o período atual é a primeira coluna de números. */
+.area-situacao .tabela td:nth-child(2),
+.tabela-comparacao td:nth-child(2),
+.forte {
   font-weight: 700;
 }
 
@@ -396,6 +405,97 @@ main {
   background: var(--painel);
 }
 
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px 24px;
+  margin-bottom: 8px;
+}
+
+.grafico {
+  min-width: 0;
+  margin: 0;
+}
+
+.grafico figcaption {
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dica {
+  padding: 8px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--painel);
+  font-size: 0.8125rem;
+}
+
+summary {
+  width: fit-content;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.tabela-alta {
+  max-width: 520px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ranking-barra,
+.ranking-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.ranking-nota {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+}
+
+.campo-minimo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.campo-minimo input {
+  width: 5em;
+  padding: 6px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--painel);
+  color: var(--texto);
+  font: inherit;
+}
+
+.tabela-ranking {
+  max-width: 960px;
+  font-size: 0.875rem;
+}
+
+.tabela-ranking th,
+.tabela-ranking td {
+  white-space: nowrap;
+}
+
+.tabela-ranking td:first-child,
+.tabela-ranking th:first-child {
+  width: 5em;
+  padding-left: 0;
+  text-align: left;
+}
+
+.tabela-ranking th:nth-child(2) {
+  padding-left: 0;
+  text-align: left;
+}
+
 .mapa-barra {
   display: flex;
   flex-wrap: wrap;
@@ -426,6 +526,8 @@ main {
 }
 
 .mapa-area {
+  /* Os botões do MapLibre têm z-index próprio; isolados, não passam por cima dos filtros. */
+  isolation: isolate;
   position: relative;
   display: flex;
   flex: 1;
