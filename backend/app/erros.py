@@ -28,6 +28,10 @@ class BancoSemDados(Exception):
     pass
 
 
+class TrechoInexistente(Exception):
+    pass
+
+
 def resposta_422(campos: list[CampoInvalido]) -> JSONResponse:
     erro = ErroFiltro(detail="Filtro inválido.", campos=campos)
     return JSONResponse(erro.model_dump(), status_code=422)
@@ -61,6 +65,11 @@ def registrar_erros(app: FastAPI) -> None:
     @app.exception_handler(FiltroInvalido)
     def filtro_invalido(_: Request, erro: FiltroInvalido) -> JSONResponse:
         return resposta_422([CampoInvalido(campo=erro.campo, mensagem=erro.mensagem)])
+
+    @app.exception_handler(TrechoInexistente)
+    def trecho_inexistente(_: Request, __: TrechoInexistente) -> JSONResponse:
+        mensagem = "Trecho não encontrado. O km inicial vai de 10 em 10, como 180."
+        return JSONResponse({"detail": mensagem}, status_code=404)
 
     @app.exception_handler(BancoSemDados)
     def banco_sem_dados(_: Request, __: BancoSemDados) -> JSONResponse:

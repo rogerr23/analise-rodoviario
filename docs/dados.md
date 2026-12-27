@@ -116,6 +116,15 @@ Maiores mudanças em 6 meses (junho a novembro):
 | 116 | 110 a 120 | 35 | 19 | -16 |
 | 116 | 280 a 290 | 39 | 23 | -16 |
 
+### Posição de trechos do RJ no Brasil
+Calculado em 26/12/2026 direto dos CSVs, de janeiro de 2024 a novembro de 2026, sem `br = 0`. São 6.244 trechos no país, 1.653 com pelo menos 30 acidentes.
+
+| BR | Km | Acidentes | Graves | Posição por acidentes | Posição por gravidade |
+|---|---|---|---|---|---|
+| 116 | 180 a 190 | 906 | 161 | 5 | 1.420 |
+| 101 | 450 a 460 | 74 | 32 | 635 | 163 |
+| 101 | 550 a 560 | 46 | 27 | 1.085 | 18 |
+
 ### Outros achados do RJ
 - `fase_dia = "Plena Noite"`: 34% dos acidentes e 54% das mortes.
 - `tipo_acidente = "Atropelamento de Pedestre"`: 5% dos acidentes e 27% das mortes.

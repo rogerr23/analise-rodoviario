@@ -182,3 +182,34 @@ def test_variacao_recusa_outro_periodo(cliente, params, campo):
     resposta = cliente.get("/trechos/variacao", params=params)
     assert resposta.status_code == 422
     assert [c["campo"] for c in resposta.json()["campos"]] == [campo]
+
+
+@pytest.mark.parametrize("br, km, acidentes, graves, por_acidentes, por_gravidade", [
+    (116, 180, 906, 161, 5, 1420),
+    (101, 450, 74, 32, 635, 163),
+    (101, 550, 46, 27, 1085, 18),
+])
+def test_painel_mostra_a_posicao_no_brasil(
+    cliente, br, km, acidentes, graves, por_acidentes, por_gravidade
+):
+    painel = cliente.get(f"/trechos/{br}/{km}").json()
+    totais, posicao = painel["totais"], painel["posicao_brasil"]
+    assert (totais["acidentes"], totais["acidentes_graves"]) == (acidentes, graves)
+    assert (posicao["acidentes"], posicao["trechos"]) == (por_acidentes, 6244)
+    assert (posicao["gravidade"], posicao["trechos_no_minimo"]) == (por_gravidade, 1653)
+
+
+def test_divisoes_do_painel_somam_o_total(cliente):
+    """Com filtro, para garantir que ele chega em todas as consultas."""
+    painel = cliente.get("/trechos/116/180", params={"moto": True}).json()
+    total = painel["totais"]["acidentes"]
+    assert 0 < total < 906
+    divisoes = [campo for campo in painel if campo.startswith("por_")]
+    assert len(divisoes) == 6
+    for campo in divisoes:
+        assert sum(item["acidentes"] for item in painel[campo]) == total, campo
+
+
+@pytest.mark.parametrize("caminho", ["/trechos/116/185", "/trechos/0/0", "/trechos/230/0"])
+def test_painel_de_trecho_que_nao_existe_no_rj(cliente, caminho):
+    assert cliente.get(caminho).status_code == 404
