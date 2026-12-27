@@ -2,6 +2,7 @@ import { useFiltrosDisponiveis } from "./api/filtros";
 import { Bloco } from "./componentes/Bloco";
 import { Cabecalho } from "./componentes/Cabecalho";
 import { Carregando, Erro, Vazio } from "./componentes/Estados";
+import { SituacaoAtual } from "./features/situacao/SituacaoAtual";
 
 export function App() {
   return (
@@ -31,9 +32,7 @@ function Conteudo() {
 
   return (
     <div className="grade">
-      <Bloco titulo="Situação atual" className="area-situacao">
-        <Vazio texto="Em construção: parte 2." />
-      </Bloco>
+      <SituacaoAtual />
       <Bloco titulo="Mapa do RJ" className="area-mapa">
         <Vazio texto="Em construção: parte 3." />
       </Bloco>
