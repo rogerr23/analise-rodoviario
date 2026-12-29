@@ -372,11 +372,79 @@ main {
   background: var(--fundo);
 }
 
-.filtros label {
+.campo {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 0.875rem;
+}
+
+.periodo {
+  position: relative;
+}
+
+/* Largura fixa: cabe o maior texto, e trocar o período não empurra os vizinhos. */
+.periodo-botao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 212px;
+}
+
+.periodo-botao::after {
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.periodo-opcoes {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 4px);
+  left: 0;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-width: 212px;
+  padding: 8px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--painel);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+
+.periodo-opcoes > button {
+  border-color: transparent;
+  text-align: left;
+}
+
+.periodo-opcoes > p {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linha);
+}
+
+.periodo-meses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.periodo-meses label {
+  display: grid;
+  gap: 2px;
+}
+
+.periodo-meses select {
+  width: 100%;
+  padding-inline: 6px;
+}
+
+.limpar-inativo {
+  visibility: hidden;
 }
 
 .filtros-acoes {
@@ -396,6 +464,10 @@ main {
   border-color: var(--destaque);
   background: var(--destaque);
   color: #262b31;
+}
+
+/* Sem negrito nos filtros: o texto mais largo empurraria os vizinhos. */
+.alternador button[aria-pressed="true"] {
   font-weight: 600;
 }
 
@@ -817,7 +889,25 @@ summary {
   }
 
   .filtros-acoes {
+    flex-direction: row-reverse;
     margin-left: 0;
+  }
+
+  .filtros .campo {
+    width: 100%;
+  }
+
+  .campo > span {
+    width: 56px;
+  }
+
+  .campo > select,
+  .periodo {
+    flex: 1;
+  }
+
+  .periodo-botao {
+    width: 100%;
   }
 
   .grade {

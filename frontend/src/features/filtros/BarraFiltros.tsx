@@ -8,7 +8,7 @@ type Marca = "soGraves" | "noite" | "pedestre" | "moto" | "ocultarSuspeitos";
 const MARCAS: { campo: Marca; nome: string }[] = [
   { campo: "soGraves", nome: "Só graves" },
   { campo: "noite", nome: "À noite" },
-  { campo: "pedestre", nome: "Atropelamento de pedestre" },
+  { campo: "pedestre", nome: "Com pedestre" },
   { campo: "moto", nome: "Com moto" },
   { campo: "ocultarSuspeitos", nome: "Ocultar locais suspeitos" },
 ];
@@ -24,8 +24,8 @@ export function BarraFiltros({ filtros, aoMudar, disponiveis }: BarraFiltrosProp
 
   return (
     <section className="filtros" aria-label="Filtros">
-      <label>
-        Rodovia
+      <label className="campo">
+        <span>Rodovia</span>
         <select
           value={filtros.br ?? ""}
           onChange={(e) => aoMudar({ br: e.target.value ? Number(e.target.value) : null })}
@@ -59,11 +59,14 @@ export function BarraFiltros({ filtros, aoMudar, disponiveis }: BarraFiltrosProp
       </div>
 
       <div className="filtros-acoes">
-        {ativos > 0 && (
-          <button type="button" onClick={() => aoMudar(SEM_FILTROS)}>
-            Limpar filtros ({ativos})
-          </button>
-        )}
+        {/* Sempre ocupa o lugar dele, para a barra não se mexer quando aparece. */}
+        <button
+          type="button"
+          className={ativos === 0 ? "limpar-inativo" : undefined}
+          onClick={() => aoMudar(SEM_FILTROS)}
+        >
+          Limpar
+        </button>
         <a className="botao" href={enderecoDoCsv(filtros)} download>
           Exportar CSV
         </a>

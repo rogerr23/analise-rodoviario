@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { Periodo } from "../../filtros";
 import { formatarMesCurto, formatarMeses } from "../../formatos";
@@ -23,20 +23,35 @@ function montarAtalhos(meses: string[]) {
   ];
 }
 
+/** As opções abrem por cima da página: mudar o período não tira os outros filtros do lugar. */
 export function EscolhaPeriodo({ periodo, aoMudar, meses }: EscolhaPeriodoProps) {
-  const [escolhendo, setEscolhendo] = useState(false);
-  const atalhos = montarAtalhos(meses);
-  const atalho = atalhos.find(
-    (a) => a.periodo.inicio === periodo?.inicio && a.periodo.fim === periodo.fim,
-  );
-  // "Limpar filtros" zera o período por fora, e então os dois campos de mês também somem.
-  const aberto = periodo !== null && (escolhendo || !atalho);
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
 
-  function escolher(id: string) {
-    setEscolhendo(id === "escolher");
-    if (id === "tudo") aoMudar(null);
-    else if (id === "escolher") aoMudar(periodo ?? atalhos[0]!.periodo);
-    else aoMudar(atalhos.find((a) => a.id === id)!.periodo);
+  const tudo: Periodo = { inicio: meses[0]!, fim: meses.at(-1)! };
+  const atual = periodo ?? tudo;
+  const igual = (outro: Periodo) => outro.inicio === atual.inicio && outro.fim === atual.fim;
+  const atalhos = [{ id: "tudo", nome: "Todo o período", periodo: tudo }, ...montarAtalhos(meses)];
+  const nome = atalhos.find((a) => igual(a.periodo))?.nome ?? formatarMeses(atual);
+
+  useEffect(() => {
+    if (!aberto) return;
+    const fecharFora = (e: PointerEvent) => {
+      if (!caixa.current?.contains(e.target as Node)) setAberto(false);
+    };
+    document.addEventListener("pointerdown", fecharFora);
+    return () => document.removeEventListener("pointerdown", fecharFora);
+  }, [aberto]);
+
+  function mudar(novo: Periodo) {
+    // O período inteiro é o mesmo que não filtrar.
+    aoMudar(novo.inicio === tudo.inicio && novo.fim === tudo.fim ? null : novo);
+  }
+
+  function fechar() {
+    setAberto(false);
+    botao.current?.focus();
   }
 
   const opcoes = meses.map((mes) => (
@@ -46,49 +61,72 @@ export function EscolhaPeriodo({ periodo, aoMudar, meses }: EscolhaPeriodoProps)
   ));
 
   return (
-    <>
-      <label>
-        Período
-        <select
-          value={aberto ? "escolher" : (atalho?.id ?? "tudo")}
-          onChange={(e) => escolher(e.target.value)}
+    <div
+      className="campo"
+      ref={caixa}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && aberto) fechar();
+      }}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setAberto(false);
+      }}
+    >
+      <span aria-hidden="true">Período</span>
+      <div className="periodo">
+        <button
+          type="button"
+          ref={botao}
+          className="periodo-botao"
+          aria-expanded={aberto}
+          aria-label={`Período: ${nome}`}
+          onClick={() => setAberto(!aberto)}
         >
-          <option value="tudo">Todo o período</option>
-          {atalhos.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.nome}
-            </option>
-          ))}
-          <option value="escolher">Escolher meses…</option>
-        </select>
-      </label>
-      {aberto && (
-        <>
-          <label>
-            De
-            <select
-              value={periodo.inicio}
-              // Se o início passar do fim, o fim acompanha: o período nunca fica invertido.
-              onChange={({ target: { value } }) =>
-                aoMudar({ inicio: value, fim: value > periodo.fim ? value : periodo.fim })
-              }
-            >
-              {opcoes}
-            </select>
-          </label>
-          <label>
-            até
-            <select
-              value={periodo.fim}
-              onChange={({ target: { value } }) =>
-                aoMudar({ inicio: value < periodo.inicio ? value : periodo.inicio, fim: value })
-              }
-            >
-              {opcoes}
-            </select>
-          </label>
-        </>
-      )}
-    </>
+          {nome}
+        </button>
+        {aberto && (
+          <div className="periodo-opcoes" role="group" aria-label="Escolher o período">
+            {atalhos.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                aria-pressed={igual(a.periodo)}
+                onClick={() => {
+                  mudar(a.periodo);
+                  fechar();
+                }}
+              >
+                {a.nome}
+              </button>
+            ))}
+            <p className="suave">Ou escolha os meses</p>
+            <div className="periodo-meses">
+              <label>
+                De
+                <select
+                  value={atual.inicio}
+                  // Se o início passar do fim, o fim acompanha: o período nunca fica invertido.
+                  onChange={({ target: { value } }) =>
+                    mudar({ inicio: value, fim: value > atual.fim ? value : atual.fim })
+                  }
+                >
+                  {opcoes}
+                </select>
+              </label>
+              <label>
+                Até
+                <select
+                  value={atual.fim}
+                  onChange={({ target: { value } }) =>
+                    mudar({ inicio: value < atual.inicio ? value : atual.inicio, fim: value })
+                  }
+                >
+                  {opcoes}
+                </select>
+              </label>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
