@@ -27,12 +27,15 @@ export function ResumoDoMes({ resumo, soGraves }: ResumoDoMesProps) {
       {anterior ? (
         <>
           <p>
-            <Mudanca valor={totais.acidentes - anterior.totais.acidentes}>
+            <Mudanca
+              valor={totais.acidentes - anterior.totais.acidentes}
+              destaque={anterior.destaque.acidentes}
+            >
               <strong>{descreverMudanca(anterior, totais)}</strong> sobre{" "}
               {formatarMesCurto(anterior.data_inicio)}
             </Mudanca>
           </p>
-          <p className="frase">{resumirMes(anterior.totais, totais, soGraves)}</p>
+          <p className="frase">{resumirMes(anterior, totais, soGraves)}</p>
         </>
       ) : (
         <p className="suave">Não há o mesmo mês de um ano anterior para comparar.</p>

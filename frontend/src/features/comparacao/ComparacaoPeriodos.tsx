@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { type Resumo, type Totais, useResumoDoPeriodo } from "../../api/resumo";
 import { Bloco } from "../../componentes/Bloco";
 import { Carregando, Erro, Vazio } from "../../componentes/Estados";
-import { Mudanca } from "../../componentes/Mudanca";
+import { LegendaOscilacao, Mudanca } from "../../componentes/Mudanca";
 import { type Filtros, listarMeses } from "../../filtros";
 import {
   formatarDiferenca, formatarMeses, formatarNumero, formatarPercentual,
@@ -58,6 +58,7 @@ function Conteudo({ filtros }: { filtros: Filtros }) {
   return (
     <div className={`rolagem ${resumo.isPlaceholderData ? "atualizando" : ""}`}>
       <Tabela resumo={resumo.data} />
+      <LegendaOscilacao />
     </div>
   );
 }
@@ -89,7 +90,15 @@ function Tabela({ resumo }: { resumo: Resumo }) {
               <Fragment key={c.data_inicio}>
                 <td>{formatarNumero(c.totais[campo] ?? 0)}</td>
                 <td>
-                  <Diferenca antes={c.totais[campo] ?? 0} agora={totais[campo] ?? 0} />
+                  <Diferenca
+                    antes={c.totais[campo] ?? 0}
+                    agora={totais[campo] ?? 0}
+                    destaque={
+                      campo === "acidentes" || campo === "acidentes_graves"
+                        ? c.destaque[campo]
+                        : undefined
+                    }
+                  />
                 </td>
               </Fragment>
             ))}
@@ -114,12 +123,18 @@ function percentualGraves({ percentual_graves }: Totais): string {
   return percentual_graves === null ? "–" : formatarPercentual(percentual_graves);
 }
 
-function Diferenca({ antes, agora }: { antes: number; agora: number }) {
+type DiferencaProps = { antes: number; agora: number; destaque: boolean | undefined };
+
+/** Mortos e feridos não têm destaque: um só acidente pode ter vários, então vão só os números. */
+function Diferenca({ antes, agora, destaque }: DiferencaProps) {
   const porcentagem = Math.round((1000 * (agora - antes)) / antes) / 10;
+  const texto =
+    formatarDiferenca(agora - antes) +
+    (antes >= MINIMO_PARA_PORCENTAGEM ? ` (${formatarDiferenca(porcentagem)}%)` : "");
+  if (destaque === undefined) return <span className="mudanca">{texto}</span>;
   return (
-    <Mudanca valor={agora - antes}>
-      {formatarDiferenca(agora - antes)}
-      {antes >= MINIMO_PARA_PORCENTAGEM && ` (${formatarDiferenca(porcentagem)}%)`}
+    <Mudanca valor={agora - antes} destaque={destaque}>
+      {texto}
     </Mudanca>
   );
 }

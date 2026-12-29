@@ -15,6 +15,8 @@ export type TrechoVariacao = {
   acidentes: number;
   diferenca: number;
   variacao: number | null;
+  /** Se a diferença passa da oscilação normal (D16). */
+  destaque: boolean;
 };
 
 export type Variacao = {

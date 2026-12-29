@@ -17,6 +17,8 @@ export type Comparacao = {
   data_fim: string;
   totais: Totais;
   variacao: { acidentes: number | null; mortos: number | null; feridos_graves: number | null };
+  /** Se a diferença passa da oscilação normal (D16). Não existe para mortos e feridos. */
+  destaque: { acidentes: boolean; acidentes_graves: boolean };
 };
 
 export type Resumo = {

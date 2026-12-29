@@ -60,6 +60,7 @@ class TrechoVariacao(BaseModel):
     acidentes: int
     diferenca: int
     variacao: float | None = Field(description="Em %; nula se antes não houve acidentes")
+    destaque: bool = Field(description="Se a diferença passa da oscilação normal (D16)")
 
 
 class VariacaoTrechos(BaseModel):

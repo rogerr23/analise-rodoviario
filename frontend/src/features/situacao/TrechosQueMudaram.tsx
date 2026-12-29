@@ -1,7 +1,7 @@
 import type { IdTrecho } from "../../api/trecho";
 import type { TrechoVariacao, Variacao } from "../../api/variacao";
 import { BotaoTrecho } from "../../componentes/BotaoTrecho";
-import { Mudanca } from "../../componentes/Mudanca";
+import { LegendaOscilacao, Mudanca } from "../../componentes/Mudanca";
 import { formatarDiferenca } from "../../formatos";
 
 const QUANTOS = 3;
@@ -18,8 +18,11 @@ export function TrechosQueMudaram({ variacao, aoAbrir }: TrechosQueMudaramProps)
       </p>
     );
   }
+  // Conta todos, não só os 3 de cada lista: um trecho destacado pode ficar fora delas.
+  const destacados = [...variacao.altas, ...variacao.quedas].filter((t) => t.destaque).length;
   return (
     <>
+      <p>{descreverDestacados(destacados, variacao.comparados)}</p>
       <Lista
         titulo="Maiores altas"
         trechos={variacao.altas}
@@ -32,12 +35,19 @@ export function TrechosQueMudaram({ variacao, aoAbrir }: TrechosQueMudaramProps)
         vazio="Nenhum trecho teve queda."
         aoAbrir={aoAbrir}
       />
+      <LegendaOscilacao />
       <p className="suave">
         {variacao.comparados} de {total} trechos comparados: só os que somam {variacao.minimo}{" "}
         acidentes ou mais nos dois períodos.
       </p>
     </>
   );
+}
+
+function descreverDestacados(destacados: number, comparados: number): string {
+  if (destacados === 0) return "Nenhum trecho passou da oscilação normal.";
+  const verbo = destacados === 1 ? "passou" : "passaram";
+  return `${destacados} de ${comparados} trechos comparados ${verbo} da oscilação normal.`;
 }
 
 type ListaProps = {
@@ -59,7 +69,7 @@ function Lista({ titulo, trechos, vazio, aoAbrir }: ListaProps) {
             <span className="suave">
               {t.acidentes_antes} → {t.acidentes}
             </span>
-            <Mudanca valor={t.diferenca}>
+            <Mudanca valor={t.diferenca} destaque={t.destaque}>
               <strong>{formatarDiferenca(t.diferenca)}</strong>
             </Mudanca>
           </li>

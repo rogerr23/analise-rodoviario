@@ -6,6 +6,7 @@ from app.models.trechos import (
     VariacaoTrechos,
 )
 from app.repositories.trechos import somar_por_trecho
+from app.services.destaque import passa_da_oscilacao
 from app.services.filtros import (
     Periodo, conferir_valores, limitar_periodo, periodo_dos_dados, ultimos_meses,
 )
@@ -79,6 +80,7 @@ def montar_variacao(conexao: Connection, filtros: FiltrosVariacao) -> VariacaoTr
             comparados.append(TrechoVariacao(
                 br=br, km_inicial=km, km_final=km + TAMANHO_TRECHO_KM, acidentes_antes=a,
                 acidentes=d, diferenca=d - a, variacao=variacao_percentual(a, d),
+                destaque=passa_da_oscilacao(a, d),
             ))
     comparados.sort(key=por_diferenca)
 

@@ -1,8 +1,9 @@
 from sqlalchemy import Connection
 
 from app.models.filtros import Filtros
-from app.models.resumo import Comparacao, Resumo, Totais, Variacao
+from app.models.resumo import Comparacao, Destaque, Resumo, Totais, Variacao
 from app.repositories.resumo import somar_totais
+from app.services.destaque import passa_da_oscilacao
 from app.services.filtros import (
     Periodo, conferir_valores, limitar_periodo, periodo_dos_dados, ultimos_meses,
     voltar_anos,
@@ -44,8 +45,13 @@ def montar_resumo(conexao: Connection, filtros: Filtros) -> Resumo:
             campo: variacao_percentual(getattr(totais, campo), getattr(atual, campo))
             for campo in Variacao.model_fields
         })
+        destaque = Destaque(**{
+            campo: passa_da_oscilacao(getattr(totais, campo), getattr(atual, campo))
+            for campo in Destaque.model_fields
+        })
         comparacoes.append(Comparacao(
-            data_inicio=anterior.inicio, data_fim=anterior.fim, totais=totais, variacao=variacao
+            data_inicio=anterior.inicio, data_fim=anterior.fim, totais=totais, variacao=variacao,
+            destaque=destaque,
         ))
     return Resumo(
         data_inicio=periodo.inicio, data_fim=periodo.fim, totais=atual, comparacoes=comparacoes

@@ -23,11 +23,19 @@ class Variacao(BaseModel):
     feridos_graves: float | None
 
 
+class Destaque(BaseModel):
+    """Se a diferença passa da oscilação normal (D16). Não se aplica a mortos e feridos."""
+
+    acidentes: bool
+    acidentes_graves: bool
+
+
 class Comparacao(BaseModel):
     data_inicio: date
     data_fim: date
     totais: Totais
     variacao: Variacao
+    destaque: Destaque
 
 
 class Resumo(BaseModel):
